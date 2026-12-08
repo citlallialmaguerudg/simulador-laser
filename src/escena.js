@@ -58,6 +58,30 @@ function colorante(m){
 function hazLibre(x,y,z){if(!res.lasea){hayFot=null;return}const g=new X.Group();g.userData.haz=1;const col=color(res.lam);
  for(const[r,o]of[[.02,.95],[.05,.35],[.1,.1]]){const m=new X.Mesh(new X.CylinderGeometry(r,r*1.4,2.1,16,1,true),new X.MeshBasicMaterial({color:r<.03?new X.Color(col).lerp(new X.Color(1,1,1),.45):col,transparent:true,opacity:o,blending:X.AdditiveBlending,depthWrite:false}));m.rotation.z=-Math.PI/2;m.position.set(x+1.05,y,z);g.add(m)}
  G.add(g);hayFot=null}
+
+function base3(){G.traverse(o=>{if(o.geometry)o.geometry.dispose()});S.remove(G);G=new X.Group();S.add(G);pulsables=[];etiquetas.forEach(e=>e.el&&e.el.remove());etiquetas=[];hayFot=null}
+function transversal(){const D=6,a=-D/2,b=D/2;espejo('hr',a,-1,0x9fb0ff);espejo('oc',b,1,0x9fb0ff);
+ const c=new X.Group(),k=caj(D-1.6,.9,1,M(0x5a6670,.45,.5));c.add(k,pie(0,0,.8));c.children[1].position.y=-1.15;pz(c,'caja',0,Y,0,0,0,-1.2,.8);
+ const e=new X.Group();for(const y of[.55,-.55]){const r=caj(D-2,.1,.3,mat.cob);r.position.y=y;e.add(r)}pz(e,'elec',0,Y,0,0,.9,0,.9);
+ const g=caj(D-2,.6,.16,M(0xb08cff,.2,0,{transparent:true,opacity:.35,emissive:0x9a6dff,emissiveIntensity:.5}));pz(g,'medio',0,Y,0,0,0,0,.5);medidor(b)}
+function flujo(){const D=6,a=-D/2,b=D/2;espejo('hr',a,-1,0xf0b060);espejo('oc',b,1,0xf0b060);
+ const c=new X.Group(),k=caj(1.6,1,2.4,M(0x6a6058,.5,.5));c.add(k);pz(c,'camara',0,Y,-.4,0,1.4,-1,.8);
+ const t=new X.Group();for(let i=-3;i<=3;i++){const n=cil(.05,.5,mat.ace,12,'z');n.position.set(i*.2,0,.5);t.add(n)}pz(t,'toberas',0,Y,.9,0,0,1.1,.5);
+ const es=new X.Group(),ex=cil(.5,1.6,mat.gris,32,'y');es.add(ex);pz(es,'escape',0,.8,-2.2,0,0,-.9,.9);
+ const g=caj(1.4,.5,.1,M(0xff7a40,.2,0,{transparent:true,opacity:.35,emissive:0xff5a20,emissiveIntensity:.6}));pz(g,'medio',0,Y,0,0,0,0,.4);medidor(b)}
+function ondulador(){const a=-4,b=4;
+ const gu=new X.Group(),gb=caj(1,.8,.8,M(0x4a5560,.4,.6));gu.add(gb,pie(0,0,.85));gu.children[1].position.y=-1.25;pz(gu,'canon',a-.8,Y,0,-1.2,0,0,.7);
+ const on=new X.Group();for(let i=0;i<16;i++){const col=i%2?0xc0392b:0x2f6fd0;for(const y of[.35,-.35]){const m=caj(.22,.3,.6,M(col,.4,.4));m.position.set(-2.6+i*.35,y*(i%2?1:-1)>0?y:y,0);on.add(m)}}pz(on,'ondulador',0,Y,0,0,1,0,.7);
+ const tub=cil(.05,8,mat.ace,12);pz(tub,'tubo',0,Y,0,0,-.8,0,0);
+ const du=new X.Group(),d=caj(.8,1,1,M(0x3a3f44,.6,.3));du.add(d);pz(du,'dump',b+.6,Y-.6,-1,1,0,-.8,.8);medidor(b+.4)}
+function micro(){const p=new X.Group(),pl=cil(1.2,.3,M(0x3a4248,.5,.4),48,'y');p.add(pl);pz(p,'soporte',0,.15,0,0,-.4,0);
+ const ch=new X.Group(),sb=caj(1.4,.08,1.4,M(0x5a6a7a,.3,.6)),d=cil(.25,.06,M(0x8fd6c0,.2,.2,{emissive:0x8fd6c0,emissiveIntensity:.6}),40,'y');d.position.y=.07;ch.add(sb,d);pz(ch,'chipmicro',0,.34,0,0,.6,0,.4);
+ const ob=new X.Group(),c1=cil(.3,.9,mat.ace,32,'y'),c2=cil(.2,.4,mat.neg,32,'y');c2.position.y=-.6;ob.add(c1,c2);pz(ob,'objetivo',0,2,0,0,1.3,0,.7);
+ if(true){const g=new X.Group(),q=caj(1,.5,.6,mat.gris);g.add(q,pie(0,0,.8));g.children[1].position.y=-1.05;pz(g,'bomba',-2.4,Y,0,-1,0,0,.6)}
+ const de=new X.Group(),dd=cil(.4,.2,mat.neg,40);de.add(dd,pie(0,0,.8));de.children[1].position.y=-1.15;pz(de,'med',2.4,Y,0,1,0,0,.7)}
+const PROXY={solido:e=>/Lámpara/.test(e.bo)&&!/diodo/i.test(e.bo)?'ndvid':'ndyag',tubo:()=> 'hene',fibra:()=>'ybfibra',diodo:()=>'dalgaas',colorante:()=>'rodamina'};
+function ficha(e){if(PROXY[e.v]){st={...Fisica.REF[PROXY[e.v](e)]};res={...Fisica.calc(st),lasea:false};culpa=null;arma();hayFot=null;for(const g of G.children)if(g.userData.haz)g.visible=false;return}
+ st={...Fisica.REF.ndyag,L:600};res={lasea:false};culpa=null;base3();({transversal,flujo,ondulador,micro})[e.v]();pon();encuadra()}
 function arma(){
  G.traverse(o=>{if(o.geometry)o.geometry.dispose()});S.remove(G);G=new X.Group();S.add(G);pulsables=[];etiquetas.forEach(e=>e.el&&e.el.remove());etiquetas=[];
  const m=Fisica.MEDIOS[st.medio];
@@ -126,5 +150,5 @@ const orig=new Map();function resalta(t){for(const o of pulsables){const id=o.us
 const ro=new ResizeObserver(()=>{const w=caja.clientWidth,h=caja.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();encuadra()});
 function encuadra(){if(!st)return;const m=Fisica.MEDIOS[st.medio],D=m.fibra?6.4:m.diodo?3:escala(st.L),ancho=D+5.6+ex*4.6,d=Math.max(7,ancho/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)*1.2);const dir=cam.position.clone().sub(O.target).normalize();cam.position.copy(O.target).addScaledVector(dir,Math.min(25,d));S.fog.near=d+6;S.fog.far=d+24}
 let t0=performance.now();(function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.05,((t||t0)-t0)/1000);t0=t||t0;if(!st)return;if(Math.abs(exT-ex)>.002){ex+=(exT-ex)*(quieto?1:Math.min(1,dt*6));pon();encuadra()}else if(ex!==exT){ex=exT;pon()}O.update();if(!quieto)fotones(dt);resalta((t||0)/1000);R.render(S,cam);etq()})();
-return{pinta(s,r,c){const dL=!st||st.L!==s.L;st={...s};res=r;culpa=c;orig.clear();arma();if(dL&&!dn)encuadra()},abre(v){exT=v},abierto:()=>exT,sel(i){sel=i},inicia(){ro.observe(caja)}};
+return{ficha(e){orig.clear();ficha(e);encuadra()},pinta(s,r,c){const dL=!st||st.L!==s.L;st={...s};res=r;culpa=c;orig.clear();arma();if(dL&&!dn)encuadra()},abre(v){exT=v},abierto:()=>exT,sel(i){sel=i},inicia(){ro.observe(caja)}};
 };

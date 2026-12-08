@@ -26,7 +26,7 @@ function lim(x){const m=F.MEDIOS[x.medio],[mi,ma]=RANGO[m.plataforma];x.l=Math.m
 function fija(x,a,k){const ca=F.calc(a);s=x;r=F.calc(s);ant={a,ca,k};pinta()}
 // ---------- pintado
 let pend=false;function pinta(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;pinta2()})}
-function pinta2(){
+function pinta2(){if(ficha)return;
  const M=F.MEDIOS[s.medio],pl=M.plataforma,gas=!!M.gas,dio=!!M.diodo,fib=!!M.fibra,liq=!!M.liquido,mx=r.max;
  const kP=$('k_P');kP.max=mx;kP.step=mx/200;$('t_P').textContent=dio?T.ctl.Pdiodo:s.bomba==='desc'?T.ctl.Pgas:s.bomba==='lamp'?T.ctl.Plamp:T.ctl.P;
  const[mi,ma,st]=RANGO[pl];$('k_l').min=mi;$('k_l').max=ma;$('k_l').step=st;$('k_L').max=gas?2000:1000;$('k_L').min=Math.max(50,Math.ceil((s.l+40)/5)*5);
@@ -94,6 +94,20 @@ $('desarma').onclick=()=>{const v=E.abierto()>.5?0:1;E.abre(v);$('abrir').value=
 $('abrir').addEventListener('change',e=>{$('desarma').textContent=+e.target.value>.5?U.armar:U.desarmar});
 $('undo').onclick=()=>{const a=hist.pop();if(a){reto=null;s=a;r=F.calc(s);ant=null;pinta()}};
 $('reset').onclick=()=>carga(s.medio);
+// ---------- catálogo
+const CAT=window.CATALOGO||[];let ficha=null;
+function lista(){const q=$('buscar').value.trim().toLowerCase(),fs={};for(const e of CAT)if(!q||(e.n+' '+e.em+' '+e.bo+' '+e.dis).toLowerCase().includes(q))(fs[e.f]=fs[e.f]||[]).push(e);
+ $('lista').innerHTML=Object.entries(fs).map(([f,es])=>`<h4>${U.fams[f]} · ${es.length}</h4><div class="chips">${es.map(e=>`<button data-c="${e.id}" class="${e.sim?'sim':''}">${e.n}</button>`).join('')}</div>`).join('');
+ $('lista').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>abre(CAT.find(e=>e.id===b.dataset.c)))}
+function abre(e){if(e.sim){salFicha();carga(e.sim);$('escena').scrollIntoView({block:'start',behavior:'smooth'});return}
+ ficha=e;document.body.classList.add('ficha');E.ficha(e);$('estado').className='';$('estado').textContent=e.n;$('salida').textContent='';$('lamda').textContent='';
+ const fila=(t,v)=>v?`<p><b>${t}:</b> ${v}</p>`:'';
+ $('exp').innerHTML=`<h2>${e.n}</h2><p class="sub">${U.fams[e.f]}</p>`+fila(U.fEmision,e.em)+fila(U.fBombeo,e.bo)+fila(U.fDistingue,e.dis)+`<p>${U.soloExplorar}</p><div class="fila">${e.par?`<button class="b" data-par="${e.par}">${U.simular}: ${T.medios[e.par]}</button>`:''}<button class="b sec" id="volver">${U.volver}</button></div>`;
+ $('exp').querySelectorAll('[data-par]').forEach(b=>b.onclick=()=>{salFicha();carga(b.dataset.par)});$('volver').onclick=()=>{salFicha();pinta()};
+ $('escena').scrollIntoView({block:'start',behavior:'smooth'})}
+function salFicha(){if(!ficha)return;ficha=null;document.body.classList.remove('ficha');pinta()}
+$('buscar').oninput=lista;lista();
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',salFicha));
 E.inicia();pinta2();const ro=new ResizeObserver(()=>figuras());ro.observe($('figs'));
 window.__sim={get s(){return s},get r(){return r}};
 })();

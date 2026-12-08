@@ -26,6 +26,30 @@ const medios={
  hene:{plataforma:'tubo',gas:true,lam:633,gmax:.0015,Iopt:6.5,Isat:30,n:1,niveles:4,abs:{},lamp:0,color:0xff8a5c,verificado:'parcial',
   fuentes:[['Ganancia de pequeña señal ≈ 15.5 % por metro','Medición de laboratorio, Universidad de Stanford','https://web.stanford.edu/~edwin98/HeNe.pdf'],['Pérdidas por vuelta menores a 1 %, corriente ≈ 10 mA, tubo de 15–50 cm','RP Photonics, «Helium–neon lasers»',RP.hene],['Corriente óptima e intensidad de saturación','Supuesto del modelo','']],
   ref:{bomba:'desc',P:6.5,esp:'e633',Roc:99,L:380,l:300,perd:.5}},
+ ndylf:{plataforma:'solido',lam:1047,se:1.8e-19,sa:0,tau:480e-6,N:1.4e20,n:1.45,niveles:4,abs:{d808:3},lamp:.05,K:.06,dndT:-2e-6,color:0xd2b4e6,verificado:'parcial',
+  fuentes:[['λ = 1047 nm (π) y 1053 nm (σ); vida más larga que Nd:YAG; dn/dT débilmente negativa','RP Photonics, «YLF lasers»','https://www.rp-photonics.com/ylf_lasers.html'],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'d808',P:8,esp:'e1064',Roc:95,L:80,l:10,R2:100,spot:100}},
+ prylf:{plataforma:'solido',lam:640,se:2.2e-19,sa:0,tau:37e-6,N:7e19,n:1.45,niveles:4,abs:{d444:8},lamp:0,K:.06,dndT:-2e-6,color:0xb8e8a0,verificado:'no',
+  fuentes:[['Láser visible bombeado con diodos azules de GaN; líneas a 523, 607 y 640 nm',"Valor típico de libro de texto",''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'d444',P:3,esp:'e647',Roc:97,L:80,l:5,R1:100,R2:100,spot:60}},
+ alexandrita:{plataforma:'solido',lam:755,se:.7e-20,sa:0,tau:260e-6,N:3.5e19,n:1.74,niveles:4,abs:{d670:2},lamp:.12,K:.23,dndT:9e-6,color:0x8fbf9a,verificado:'parcial',
+  fuentes:[['Emisión de 0.7 a 0.8 µm, típicamente 755 nm; secciones eficaces pequeñas','RP Photonics, «Alexandrite lasers»','https://www.rp-photonics.com/alexandrite_lasers.html'],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'lamp',P:20000,esp:'e790',Roc:90,L:300,l:75}},
+ crlisaf:{plataforma:'solido',lam:850,se:4.8e-20,sa:0,tau:67e-6,N:1e20,n:1.41,niveles:4,abs:{d670:5},lamp:.02,K:.031,dndT:-4e-6,color:0x7fb0a0,verificado:'no',
+  fuentes:[['Medio vibrónico bombeado con diodos rojos','Valor típico de libro de texto',''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'d670',P:4,esp:'e790',Roc:98,L:200,l:5,R2:200,spot:100}},
+ eryag:{plataforma:'solido',lam:2940,se:2.6e-20,sa:0,tau:.1e-3,N:7e21,n:1.79,niveles:4,abs:{d976:2},lamp:.1,K:.1,dndT:8e-6,color:0xf2c4d0,verificado:'no',
+  fuentes:[['Láser de 2.94 µm para cirugía, absorbido fuertemente por el agua','Valor típico de libro de texto',''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria',''],['Modelo simplificado: no incluye el cuello de botella del nivel inferior','Supuesto del modelo','']],
+  ref:{bomba:'lamp',P:20000,esp:'e2900',Roc:90,L:300,l:75}},
+ tmyag:{plataforma:'solido',lam:2013,se:2.5e-21,sa:3e-22,tau:10e-3,N:8e20,n:1.82,niveles:'q3',abs:{d785:4},lamp:0,K:.1,dndT:8e-6,color:0xcfe0f0,verificado:'no',
+  fuentes:[['Casi tres niveles, bombeado a 785 nm','Valor típico de libro de texto',''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria',''],['No incluye la relajación cruzada «dos por uno»','Supuesto del modelo','']],
+  ref:{bomba:'d785',P:15,esp:'e2000',Roc:95,L:100,l:5,R2:100,spot:200}},
+ hoyag:{plataforma:'solido',lam:2090,se:1.2e-20,sa:1.5e-21,tau:8e-3,N:7e19,n:1.82,niveles:'q3',abs:{t1908:1},lamp:0,K:.12,dndT:8e-6,color:0xe8d0a0,verificado:'no',
+  fuentes:[['Casi tres niveles, bombeado por un láser de tulio a 1.9 µm','Valor típico de libro de texto',''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'t1908',P:15,esp:'e2000',Roc:90,L:150,l:20,R1:100,R2:100,spot:100}},
+ crznse:{plataforma:'solido',lam:2400,se:9e-19,sa:0,tau:5e-6,N:5e18,n:2.44,niveles:4,abs:{t1908:4},lamp:0,K:.18,dndT:7e-5,color:0xd8a040,verificado:'no',
+  fuentes:[['Medio vibrónico del infrarrojo medio, sintonizable de 2 a 3 µm','Valor típico de libro de texto',''],['Valores típicos de libro de texto (σ, τ, dopaje, absorción, K, dn/dT)','Pendiente de verificar en fuente primaria','']],
+  ref:{bomba:'t1908',P:5,esp:'e2400',Roc:90,L:100,l:3,R2:100,spot:150}},
  // ---- Gas: tubo de descarga. gmax ganancia máxima de pequeña señal (1/cm); Iopt corriente óptima; Isat intensidad de saturación (W/cm²); Imax tope del control.
  argon:{plataforma:'tubo',gas:true,ap:.1,lam:515,gmax:.004,Iopt:30,Imax:50,unidadI:'A',Isat:1300,n:1,niveles:4,abs:{},lamp:0,color:0x63e07a,brillo:0x7fa8ff,verificado:'parcial',
   fuentes:[['Líneas 514.5, 488.0 y 457.9 nm; tubo de ~1 m; eficiencia ~0.1 %','RP Photonics, «Ion lasers»','https://www.rp-photonics.com/ion_lasers.html'],['Ganancia y corriente óptima; saturación calibrada para dar la potencia típica','Supuesto del modelo','']],
@@ -67,8 +91,8 @@ const medios={
   fuentes:[['InGaAsP/InP: 1.2–2.0 µm','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corriente de transparencia, ganancia, T₀ (bajo, típico de InP) y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:.04,L:300,l:.3,spot:4,Roc:32,perd:10,Rb:95,T:25}}
 };
-const bombeos={d808:{lam:808,max:20},d940:{lam:940,max:20},d976:{lam:976,max:40},d980:{lam:980,max:5},v532:{lam:532,max:20},lamp:{lam:600,max:25000},desc:{max:15},corr:{max:3}};
-const espejos={e441:[420,460],e515:[500,530],e590:[550,650],e633:[600,660],e647:[630,660],e694:[670,720],e790:[700,900],e1064:[1000,1100],e1550:[1500,1600],e10600:[9000,11000]};
+const bombeos={d808:{lam:808,max:20},d940:{lam:940,max:20},d976:{lam:976,max:40},d980:{lam:980,max:5},d444:{lam:444,max:10},d670:{lam:670,max:10},d785:{lam:785,max:30},t1908:{lam:1908,max:30},v532:{lam:532,max:20},lamp:{lam:600,max:25000},desc:{max:15},corr:{max:3}};
+const espejos={e441:[420,460],e515:[500,530],e590:[550,650],e633:[600,660],e647:[630,660],e694:[670,720],e790:[700,900],e1064:[1000,1100],e1550:[1500,1600],e2000:[1900,2150],e2400:[2100,2800],e2900:[2800,3100],e10600:[9000,11000]};
 for(const k in medios)medios[k].ref={...base,medio:k,...medios[k].ref};
 root.DATOS={medios,bombeos,espejos,base};
 })(typeof window!=='undefined'?window:globalThis);
