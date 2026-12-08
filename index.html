@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Taller de láseres</title>
+<meta name="claude:search" content="Simulador 3D interactivo para aprender cómo funciona un láser. Se desarma pieza por pieza, se arma cambiando medio activo, bombeo, espejos y distancias, y explica por qué lasea o deja de lasear. Laboratorio virtual de óptica y fotónica con mesa óptica oscura.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE aprendizaje, laboratorio
+   IDEA una mesa óptica con su instrumental
+   PICTURE el láser en 3D, vivo
+   COLOUR grafito de mesa, menta de indicador, rojo de haz
+   TYPE Barlow, rótulo de equipo
+   LAYOUT láser arriba a la izquierda, controles a la derecha, explicación debajo del láser */
+:root{color-scheme:dark;--bg:#23282b;--pan:#2d3438;--lin:#465056;--ink:#f3f4f1;--sua:#b9c3c6;--men:#8fd6c0;--roj:#ff6a5a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:700;text-wrap:balance}h3{font-size:16px;margin:0 0 8px;font-weight:600}p{margin:0 0 10px;max-width:68ch}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--men);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:0 14px;border:1px solid var(--lin);border-radius:20px;background:none}.chips button:hover{background:var(--pan)}.chips button[aria-pressed=true]{background:var(--men);color:#12211d;border-color:var(--men);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px;padding:0 20px 28px}
+#escena{position:relative;height:clamp(340px,56vh,600px);border-radius:10px;overflow:hidden;border:1px solid var(--lin);background:#23282b}#cv{width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:14px;top:12px;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;right:14px;text-shadow:0 1px 6px #000}
+#estado{font-size:20px;font-weight:700}#estado.si{color:var(--men)}#estado.no{color:var(--roj)}#salida{font-size:20px;font-weight:600}
+.hb{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:12px;align-items:center}.hb input{flex:1;max-width:260px}
+.etq{position:absolute;left:0;top:0;background:#14181aee;border:1px solid var(--lin);border-radius:4px;padding:1px 8px;font-size:13px;white-space:nowrap;min-height:24px}.etq.mal{background:var(--roj);color:#210704;border-color:var(--roj);font-weight:600}
+#pieza{position:absolute;right:12px;bottom:60px;width:min(300px,calc(100% - 24px));background:#14181af2;border:1px solid var(--lin);border-radius:8px;padding:12px 14px;font-size:15px}#pz_x{float:right;background:none;border:0;min-width:32px;min-height:32px;margin:-6px -8px 0 0}#pieza p{margin:4px 0 0}
+.b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--men);background:var(--men);color:#12211d;font-weight:600}.b:hover{filter:brightness(1.08)}.b.sec{background:#2d3438;color:var(--ink);border-color:var(--lin);font-weight:500}.b:disabled{opacity:.45;cursor:default}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fila ul{flex-basis:100%;margin:0;padding-left:20px}
+aside{grid-row:1/3;grid-column:2;display:flex;flex-direction:column;gap:12px}fieldset{border:0;background:var(--pan);border-radius:10px;margin:0;padding:12px 14px;display:grid;gap:8px}legend{float:left;width:100%;font-weight:600;padding:0}
+.c{display:grid;gap:2px;font-size:15px}.c>span{display:flex;justify-content:space-between;color:var(--sua)}output{color:var(--ink);font-weight:600;white-space:nowrap}select{min-height:42px;background:var(--bg);border:1px solid var(--lin);border-radius:6px;padding:0 8px;font-size:16px;width:100%}
+input[type=range]{accent-color:var(--men);width:100%;height:26px;margin:0}.chk{display:flex;gap:8px;align-items:center;min-height:34px}.chk input{width:20px;height:20px;accent-color:var(--men)}#g_piezas{display:grid;grid-template-columns:1fr 1fr}
+.baj{padding-top:16px;display:grid;gap:22px}.dos{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px 28px}
+.cambio{border-top:1px solid var(--lin);padding-top:10px}.sub{color:var(--sua);margin-bottom:6px}.veredicto{font-weight:700;color:var(--men);font-size:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:5px 0;border-bottom:1px solid var(--lin);text-align:right;font-weight:400;white-space:nowrap;padding-left:10px}th[scope]{text-align:left;color:var(--sua);padding-left:0;white-space:normal}td:nth-child(2){color:var(--sua)}.dif{color:var(--men);font-weight:600}
+.bl{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;margin-bottom:6px}.bar{height:26px;background:#1a1e20;border-radius:4px;display:flex;overflow:hidden}.bar i{height:100%;transition:width .2s}.ley{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--sua);margin:6px 0 0}.ley i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}#figs svg{width:100%;height:190px;display:block}svg text{fill:var(--sua);font:14px Barlow,"Segoe UI",sans-serif}.eje{stroke:var(--lin)}.lin{fill:none;stroke:var(--roj);stroke-width:3}.pt{fill:var(--ink)}.pt.mal{fill:var(--roj)}.um{stroke:var(--men);stroke-width:2}.zona{fill:#8fd6c0;opacity:.28}.niv{stroke:var(--ink);stroke-width:2}.fl{fill:none;stroke-width:2.5}.fl.bo{stroke:#e9c46a}.fp.bo{fill:#e9c46a}.fl.de{stroke:#8fa3ad;stroke-dasharray:3 4}.fp.de{fill:#8fa3ad}.fl.la{stroke:var(--roj);stroke-width:4}.fp.la{fill:var(--roj)}.at{fill:var(--men)}
+.nota{font-size:14px;color:var(--sua);margin:0;max-width:90ch}
+#fuentes{font-size:15px;color:var(--sua)}#fuentes summary{cursor:pointer;min-height:32px}#fuentes a{color:var(--men)}#fuentes ul{margin:6px 0;padding-left:20px}.v{font-weight:600}.v.si{color:var(--men)}.v.parcial{color:#e9c46a}.v.no{color:var(--roj)}
+.lang{display:flex;gap:6px;align-items:center;margin-left:auto;color:var(--sua);font-size:15px}.lang select{width:auto;min-height:36px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 270px;gap:0 14px;padding-inline:14px}.dos{grid-template-columns:minmax(0,1fr)}#figs{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){main{display:flex;flex-direction:column;gap:14px}#escena{height:46vh;min-height:300px;flex:none;position:sticky;top:0;z-index:3}aside{order:2}.baj{order:1}.etq{font-size:12px;padding:0 5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1 data-t="titulo">Taller de láseres</h1><div class="chips" id="presets" data-ta="elegir"></div><label class="lang" hidden><span data-t="idioma">Idioma</span> <select id="idioma"></select></label></header>
+<main>
+<div id="escena"><canvas id="cv" data-ta="escena"></canvas><div class="hud" aria-live="polite"><span id="estado"></span><span id="salida"></span><span id="lamda"></span></div>
+<div id="pieza" hidden><button id="pz_x" data-ta="cerrar">✕</button><strong id="pz_t"></strong><p id="pz_p"></p></div>
+<div class="hb"><button class="b" id="desarma" data-t="desarmar">Desarmar</button><input type="range" id="abrir" min="0" max="1" step=".01" value="0" data-ta="cuanto"></div></div>
+<aside>
+<div class="fila"><button class="b sec" id="undo" data-t="deshacer">Deshacer</button><button class="b sec" id="reset" data-t="restablecer">Restablecer</button></div>
+<fieldset><legend data-t="gMedio">Medio activo</legend><div id="g_medio"></div></fieldset>
+<fieldset><legend data-t="gBomba">Bombeo</legend><div id="g_bomba"></div></fieldset>
+<fieldset><legend data-t="gCav">Cavidad</legend><div id="g_cav"></div></fieldset>
+<fieldset><legend data-t="gEsp">Espejos y pérdidas</legend><div id="g_esp"></div></fieldset>
+<fieldset><legend data-t="gPiezas">Piezas puestas</legend><div id="g_piezas"></div></fieldset>
+</aside>
+<div class="baj">
+<div class="dos"><div><section id="exp" aria-live="polite"></section><section style="margin-top:26px"><h3 data-t="predice">Predice qué pasará</h3><div class="chips" id="retos"></div></section></div><section><h3 data-t="vuelta">Cada vuelta dentro de la cavidad</h3><div id="bal"></div><table id="datos" style="margin-top:12px"></table></section></div>
+<div id="figs"><section><h3 data-t="fCurva">Salida según el bombeo</h3><svg id="f_curva"></svg></section><section><h3 data-t="fEst">Estabilidad: el punto debe caer en lo verde</h3><svg id="f_est"></svg></section><section><h3 data-t="fNiv">Qué hacen los átomos</h3><svg id="f_niv"></svg></section></div>
+<details id="fuentes"></details>
+<p class="nota" data-t="nota"></p>
+</div></main>
+<script src="datos/medios.js"></script><script src="src/fisica.js"></script><script src="textos/es.js"></script><script src="src/idioma.js"></script><script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="src/escena.js"></script><script src="src/app.js"></script>
+</body></html>

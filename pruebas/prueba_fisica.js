@@ -1,0 +1,28 @@
+require('../datos/medios.js');const F=require('../src/fisica.js'),A=require('assert');let n=0;const t=(d,f)=>{f();n++;console.log('ok  ',d)};
+const R=(m,o)=>F.calc({...F.REF[m],...o});
+for(const m in F.REF){const c=R(m);console.log(m.padEnd(6),'fT',c.fT.toFixed(0)+'mm','G',c.G.toFixed(2),'gan',c.gan.toFixed(3),'perd',c.delta.toFixed(3),'w',c.w.toFixed(0)+'um','Pth',c.umbral,'Pout',c.Pout)}
+t('todas las referencias lasean',()=>{for(const m in F.REF)A(R(m).lasea,m)});
+t('umbral numérico = analítico (Nd:YAG, δhνA/2στη)',()=>{const c=R('ndyag',{P:0,termica:false}),w=c.w*1e-4,wp=F.REF.ndyag.spot*1e-4,hp=6.626e-34*2.998e10/808e-7,an=c.delta*hp*Math.PI*(w*w+wp*wp)/2/(2*2.8e-19*230e-6)/c.etaAbs,_=0;A(Math.abs(c.umbral/an-1)<.01,c.umbral+' '+an)});
+t('salida lineal sobre el umbral (4 niveles)',()=>{const a=R('ndyag',{P:5,termica:false}).Pout,b=R('ndyag',{P:10,termica:false}).Pout,c=R('ndyag',{P:15,termica:false}).Pout;A(Math.abs((c-b)/(b-a)-1)<.01)});
+t('energía: la salida no supera lo absorbido por el cociente cuántico',()=>{for(const m of['ndyag','ndyvo','ybyag','tizaf','rubi']){const s=F.REF[m],c=R(m),b=F.BOMBEOS[s.bomba];A(c.Pout<=s.P*c.etaAbs*b.lam/c.lam)}});
+t('rubí exige invertir ~la mitad; Nd:YAG mucho menos',()=>{const f=(m)=>{const c=R(m,{P:R(m).umbral});return c.f2};A(f('rubi')>.5&&f('rubi')<.6,f('rubi'));A(f('ndyag')<.02)});
+t('espejos equivocados no lasean',()=>A(!R('ndyag',{esp:'e633'}).lasea));
+t('diodo de 940 no bombea Nd:YAG',()=>A(!R('ndyag',{bomba:'d940'}).lasea));
+t('cavidad plano-cóncava: estable si L<R2',()=>{A(R('ndyag',{L:480,R2:500,termica:false}).estable);A(!R('ndyag',{L:560,R2:500,termica:false}).estable)});
+t('cavidad inestable apaga el Nd:YAG de referencia',()=>A(!R('ndyag',{R2:100}).lasea));
+t('cintura analítica plano-cóncava',()=>{const s={...F.REF.hene},c=F.calc({...s,l:1,L:300});const w0=Math.sqrt(633e-7/Math.PI*Math.sqrt(30*(50-30)));A(Math.abs(c.w*1e-4/(w0*Math.sqrt(1+(15/(633e-7**-1*Math.PI*w0*w0))**2))-1)<.01)});
+t('He-Ne no tolera R=90 %',()=>A(!R('hene',{Roc:90}).lasea));
+t('He-Ne: demasiada corriente baja la ganancia',()=>A(R('hene',{P:14}).gan<R('hene').gan));
+t('desalinear apaga',()=>A(!R('ndyag',{tilt:3}).lasea));
+t('Yb:YAG más largo sube el umbral (reabsorción)',()=>A(R('ybyag',{l:20}).umbral===null||R('ybyag',{l:20}).umbral>R('ybyag').umbral));
+t('quitar piezas apaga',()=>{for(const k of['hayMedio','hayBomba','hayHR','hayOC'])A(!R('ndyag',{[k]:false}).lasea,k)});
+t('Q-switch da pulsos de ns',()=>{const q=R('ndyag',{qsw:true}).q;A(q.tp>1e-10&&q.tp<1e-6,JSON.stringify(q));console.log('     ',q,R('ndvid',{qsw:true}).q)});
+t('los arreglos propuestos funcionan (2000 casos al azar)',()=>{let z=7;const r=()=>(z=z*16807%2147483647)/2147483647,p=a=>a[Math.floor(r()*a.length)];let f=0;
+ for(let i=0;i<2000;i++){const m=p(Object.keys(F.REF)),b=p(Object.keys(F.BOMBEOS)),l=m==='hene'?100+r()*500:1+r()*99,s={medio:m,bomba:b,P:r()*F.BOMBEOS[b].max,esp:p(Object.keys(F.ESPEJOS)),Roc:20+r()*79.5,L:l+40+r()*400,l,R1:p([0,500]),R2:p([0,100,200,500,1000]),tilt:r()*3,perd:r()*20,spot:50+r()*400,qsw:r()<.3,hayMedio:r()>.1,hayBomba:r()>.1,hayHR:r()>.1,hayOC:r()>.1,termica:r()>.2},c=F.calc(s);
+ for(const k of['gan','delta','Pout','w'])A(Number.isFinite(c[k]),k+JSON.stringify(s));if(!c.lasea){f++;for(const ks of F.arreglos(s))A(F.calc(F.aplica(s,ks)).lasea,JSON.stringify([s,ks]))}}console.log('      apagados:',f)});
+t('la lente térmica es más fuerte con más bombeo',()=>{A(R('ndyag',{P:16}).fT<R('ndyag',{P:4}).fT)});
+t('vidrio: dn/dT negativa da lente divergente con diodo',()=>{A(R('ndvid',{bomba:'d808',P:10}).fT<0)});
+t('sin lente térmica con lámpara ni en gas',()=>{A(!R('rubi').termico);A(!R('hene').termico)});
+t('cavidad vacía: g del ABCD coincide con 1-L/R',()=>{const c=R('hene',{R1:0,R2:1000,L:500,l:100});A(Math.abs(c.g2-(1-c.Le/100))<1e-9)});
+t('demasiado bombeo vuelve inestable un Nd:YAG con cavidad larga',()=>{A(R('ndyag',{L:450,P:20}).estable===false||R('ndyag',{L:450,P:20}).G<R('ndyag',{L:450,P:2}).G)});
+console.log(n,'pruebas correctas');

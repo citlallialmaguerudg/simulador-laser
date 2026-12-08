@@ -1,0 +1,11 @@
+{
+  "title": "Simulador de láser: taller 3D interactivo para aprender cómo funciona un láser",
+  "upload_type": "software",
+  "description": "Simulador 3D de código abierto para enseñar el funcionamiento del láser: desarmado pieza por pieza, armado con cambio de medio activo, bombeo y cavidad, y explicación de por qué deja de emitir.",
+  "creators": [
+    {"name": "Almaguer Gómez, Citlalli", "affiliation": "Universidad de Guadalajara"},
+    {"name": "Chávez Pérez, Víctor Manuel", "affiliation": "Universidad de Guadalajara"}
+  ],
+  "license": "MIT",
+  "keywords": ["laser", "photonics", "physics education", "simulation"]
+}

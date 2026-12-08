@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Si usas este software, cítalo así."
+title: "Simulador de láser: taller 3D interactivo para aprender cómo funciona un láser"
+type: software
+authors:
+  - family-names: "Almaguer Gómez"
+    given-names: "Citlalli"
+  - family-names: "Chávez Pérez"
+    given-names: "Víctor Manuel"
+license: MIT
+repository-code: "https://github.com/citlallialmaguerudg/simulador-laser"
+url: "https://citlallialmaguerudg.github.io/simulador-laser/"
+version: "0.2.0"
+keywords: [laser, photonics, physics education, simulation, three.js]
