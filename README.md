@@ -12,7 +12,15 @@ Simulador 3D interactivo para aprender cómo funciona un láser. Se abre en cual
 - **Explicar:** si el láser deja de emitir, señala la causa, explica la física y propone cómo encenderlo de nuevo. Una tabla compara los datos antes y después de cada cambio.
 - **Predecir:** retos en los que el alumno anticipa si el láser seguirá emitiendo.
 
-Láseres incluidos: Nd:YAG, Nd:YVO₄, Nd:vidrio, rubí, Yb:YAG, Ti:zafiro y He-Ne.
+Láseres que se simulan (27): Nd:YAG, Nd:YVO₄, Nd:YLF, Nd:vidrio, rubí, Yb:YAG, Ti:zafiro, Pr:YLF, alejandrita, Cr:LiSAF,
+Er:YAG, Tm:YAG, Ho:YAG y Cr:ZnSe; He-Ne, ion argón, ion kriptón, He-Cd y CO₂; fibras de iterbio y de erbio; rodamina 6G; y diodos
+de InGaN, AlGaInP, AlGaAs, InGaAs e InGaAsP. Modos continuo, Q-switch y amarre de modos, con duplicación de frecuencia.
+
+El **catálogo** reúne 126 láseres de diez familias, desde excímeros hasta láseres de electrones libres y emergentes; todos se
+pueden desarmar en 3D, y los que no se simulan remiten al más parecido que sí.
+
+Material para docentes: [guía con actividades, pretest, postest y encuesta de usabilidad](docs/guia-docente.md).
+Descripción del modelo: [docs/modelo.md](docs/modelo.md).
 
 ## Modelo físico
 
@@ -52,5 +60,6 @@ Código: MIT. Textos y datos: CC BY 4.0. Para citarlo usa `CITATION.cff` o el DO
 # Laser simulator (English)
 
 Interactive 3D simulator to learn how a laser works. Take a laser apart, build your own by changing the gain medium, pump,
-cavity and mirrors, and get an explanation of why it stops lasing. Runs in any browser; open `index.html` offline.
+cavity and mirrors, and get an explanation of why it stops lasing. 27 simulated lasers, a catalogue of 126 that can be
+taken apart, and six languages (Spanish, English, Portuguese, French, German and Chinese). Runs in any browser; open `index.html` offline.
 Code under MIT, texts and data under CC BY 4.0.

@@ -39,7 +39,7 @@ body.ficha aside,body.ficha .dos>section:last-child,body.ficha #figs,body.ficha 
 #fuentes{font-size:15px;color:var(--sua)}#fuentes summary{cursor:pointer;min-height:32px}#fuentes a{color:var(--men)}#fuentes ul{margin:6px 0;padding-left:20px}.v{font-weight:600}.v.si{color:var(--men)}.v.parcial{color:#e9c46a}.v.no{color:var(--roj)}
 .lang{display:flex;gap:6px;align-items:center;margin-left:auto;color:var(--sua);font-size:15px}.lang select{width:auto;min-height:36px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 270px;gap:0 14px;padding-inline:14px}.dos{grid-template-columns:minmax(0,1fr)}#figs{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){main{display:flex;flex-direction:column;gap:14px}#escena{height:46vh;min-height:300px;flex:none;position:sticky;top:0;z-index:3}aside{order:2}.baj{order:1}.etq{font-size:12px;padding:0 5px}}
+@media(max-width:640px){main{display:flex;flex-direction:column;gap:14px}#escena{height:36vh;min-height:250px;flex:none;position:sticky;top:0;z-index:3}aside{order:2}.baj{order:1}.etq{font-size:12px;padding:0 5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1 data-t="titulo">Taller de láseres</h1><div class="chips" id="presets" data-ta="elegir"></div><label class="lang" hidden><span data-t="idioma">Idioma</span> <select id="idioma"></select></label></header>
@@ -60,7 +60,7 @@ body.ficha aside,body.ficha .dos>section:last-child,body.ficha #figs,body.ficha 
 <section id="cat"><h3 data-t="catalogo">Catálogo completo</h3><input id="buscar" type="search" data-ta="buscar"><div id="lista"></div></section>
 <div id="figs"><section><h3 data-t="fCurva">Salida según el bombeo</h3><svg id="f_curva"></svg></section><section><h3 data-t="fEst">Estabilidad: el punto debe caer en lo verde</h3><svg id="f_est"></svg></section><section><h3 data-t="fNiv">Qué hacen los átomos</h3><svg id="f_niv"></svg></section></div>
 <details id="fuentes"></details>
-<p class="nota" data-t="nota"></p>
+<p class="nota"><span data-t="nota"></span> <a href="docs/guia-docente.md" data-t="guia" style="color:var(--men)"></a></p>
 </div></main>
-<script src="datos/medios.js"></script><script src="datos/catalogo.js"></script><script src="src/fisica.js"></script><script src="textos/es.js"></script><script src="textos/es-catalogo.js"></script><script src="src/idioma.js"></script><script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="src/escena.js"></script><script src="src/app.js"></script>
+<script src="datos/medios.js"></script><script src="datos/catalogo.js"></script><script src="src/fisica.js"></script><script src="textos/es.js"></script><script src="textos/es-catalogo.js"></script><script src="textos/en.js"></script><script src="textos/en-catalogo.js"></script><script src="textos/pt.js"></script><script src="textos/pt-catalogo.js"></script><script src="textos/fr.js"></script><script src="textos/fr-catalogo.js"></script><script src="textos/de.js"></script><script src="textos/de-catalogo.js"></script><script src="textos/zh.js"></script><script src="textos/zh-catalogo.js"></script><script src="src/idioma.js"></script><script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="src/escena.js"></script><script src="src/app.js"></script>
 </body></html>
