@@ -53,7 +53,7 @@ los parámetros se contrastan con las fuentes citadas y el motor tiene pruebas a
 
 ## Licencia y cita
 
-Código: MIT. Textos y datos: CC BY 4.0. Para citarlo usa `CITATION.cff` o el DOI de Zenodo de cada versión.
+Código: MIT. Textos y datos: CC BY 4.0. Para citarlo usa `CITATION.cff` o el DOI de Zenodo de cada versión. Incluye three.js (MIT, `lib/LICENSE-three.txt`) y KaTeX (MIT, `lib/katex/LICENSE`) para dibujar las ecuaciones sin internet.
 
 ---
 
