@@ -3,7 +3,7 @@
    verificado: 'si' = todos los números con fuente; 'parcial' = alguno es supuesto del modelo; 'no' = sin fuente. */
 (function(root){
 const RP={yag:'https://www.rp-photonics.com/yag_lasers.html',yvo:'https://www.rp-photonics.com/vanadate_lasers.html',ti:'https://www.rp-photonics.com/titanium_sapphire_lasers.html',ruby:'https://www.rp-photonics.com/ruby_lasers.html',hene:'https://www.rp-photonics.com/helium_neon_lasers.html'};
-const base={ml:false,shg:false,hayMedio:true,hayBomba:true,hayHR:true,hayOC:true,R1:0,R2:500,tilt:0,perd:1,spot:200,qsw:false,termica:true,flujo:true,Rb:95,T:25};
+const base={hayLente:true,ml:false,shg:false,hayMedio:true,hayBomba:true,hayHR:true,hayOC:true,R1:0,R2:500,tilt:0,perd:1,spot:200,qsw:false,termica:true,flujo:true,Rb:95,T:25};
 const medios={
  ndyag:{plataforma:'solido',banda:0.6,lam:1064,se:2.8e-19,sa:0,tau:230e-6,N:1.38e20,n:1.82,niveles:4,abs:{d808:7,v532:.3},lamp:.05,K:.12,dndT:8e-6,color:0xc9a6d8,verificado:'parcial',
   fuentes:[['σ, τ, N (1 %), n, K, dn/dT','RP Photonics, «YAG lasers»',RP.yag],['Absorción efectiva a 808 nm','Supuesto: ~70 % del pico (σa = 7.7×10⁻²⁰ cm²) por el ancho del diodo',RP.yag],['Eficiencia con lámpara','Supuesto del modelo','']],

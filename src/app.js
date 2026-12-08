@@ -43,7 +43,7 @@ function pinta2(){if(ficha)return;
  document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===pl));$('f_est').closest('section').hidden=dio||fib;
  const c=r.lasea?null:T.causa(s,r,n);E.pinta(s,r,c&&c.z);
  const pulso=s.bomba==='lamp';
- $('estado').className=r.lasea?'si':'no';$('estado').textContent=r.lasea?U.lasea:U.noLasea;
+ $('estado').className=r.lasea?'si':'no';$('estado').textContent=r.lasea?U.lasea:U.noLasea;if(modo==='armar'&&faltan().length){$('estado').className='';$('estado').textContent=U.faltan}
  $('salida').textContent=!r.lasea?'':(r.q?`${uJ(r.q.E)} ${U.en} ${n(r.q.tp*1e9)} ns`:r.ml&&r.ml.ok?`${uW(r.Pout)} · ${U.pulsos} ${uT(r.ml.tp)}`:uW(r.Pout)+(pulso?' '+U.pico:''))+(r.shg?` → ${uW(r.shg.P)} ${U.en} ${r.shg.lam} nm`:'');
  $('lamda').textContent=r.lasea?`${r.lam} nm${r.lam>700?', '+U.ir:''}`:'';
  $('undo').disabled=!hist.length;
@@ -55,11 +55,12 @@ function explica(c){let h='';
  if(c)h+=`<h2>${c.t}</h2><p>${c.p}</p>`;else h+=`<h2>${ant&&!ant.ca.lasea?U.volvio:U.supera}</h2><p>${r.q?U.qsw(n(r.q.r),uW(r.q.pico)):U.amplifica(n(r.gan/r.delta))}</p>`;
  if(r.qNo)h+=`<p class="veredicto" style="color:#e9c46a">${U.qNo(uT(r.tau))}</p>`;
  if(r.ml&&!r.ml.ok)h+=`<p class="veredicto" style="color:#e9c46a">${U.mlNo(n(r.ml.modos))}</p>`;else if(r.ml)h+=`<p>${U.mlSi(n(r.ml.modos),uT(r.ml.tp),n(r.ml.frep/1e6))}</p>`;if(r.shg)h+=`<p>${U.shgTxt(n(r.shg.eta*100),r.shg.lam)}</p>`;
- if(!ant&&!c)h+=`<p>${U.inicio}</p>`;
- if(ant)h+=`<p class="cambio"><b>${T.ctl[ant.k]||U.cambio}:</b> ${T.efecto(ant.k,ant.a,s,ant.ca,r,n)}</p>`;
+ if(modo==='armar'){const f=faltan();if(f.length){$('exp').innerHTML=(ant?'':`<p>${U.pasoInicio}</p>`)+`<h2>${U.faltan}</h2><p>${U.faltanP(f.join(', '))}</p>`;return}if(r.lasea&&!yaEncendido){yaEncendido=true;const d=$('destello');d.classList.remove('on');void d.offsetWidth;d.classList.add('on');h=`<h2>${U.encendido}</h2><p>${U.encendidoP}</p><p>${U.amplifica(n(r.gan/r.delta))}</p>`}if(r.lasea)h+=`<div class="fila"><button class="b" id="altaller">${U.alTaller}</button></div>`}
+ if(!ant&&!c&&modo!=='armar')h+=`<p>${U.inicio}</p>`;
+ if(ant&&!(modo==='armar'&&/^hay/.test(ant.k)))h+=`<p class="cambio"><b>${T.ctl[ant.k]||U.cambio}:</b> ${T.efecto(ant.k,ant.a,s,ant.ca,r,n)}</p>`;
  if(c){const fx=F.arreglos(s);if(fx.length){h+=`<p class="sub">${fx[0].length>1?U.todo:fx.length>1?U.cualquiera:U.esto}</p><div class="fila">`;
   if(fx[0].length>1)h+=`<ul>${fx[0].map(k=>`<li>${T.fix[k]}</li>`).join('')}</ul><button class="b" data-f="${fx[0].join()}">${U.corregirTodo}</button>`;else h+=fx.slice(0,4).map(k=>`<button class="b" data-f="${k[0]}">${T.fix[k[0]]}</button>`).join('');h+='</div>'}}
- $('exp').innerHTML=h;$('exp').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const a={...s},ks=x.dataset.f.split(',');hist.push(a);reto=null;const y=F.aplica(s,ks);lim(y);fija(y,a,ks[0])});
+ $('exp').innerHTML=h;const at=$('altaller');if(at)at.onclick=()=>ponModo('armados');$('exp').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{const a={...s},ks=x.dataset.f.split(',');hist.push(a);reto=null;const y=F.aplica(s,ks);lim(y);fija(y,a,ks[0])});
 }
 function datos(){const p=ant?ant.ca:null,q=ant?ant.a:s,f=(t,a,b)=>`<tr><th scope="row">${t}</th><td>${p?a:''}</td><td class="${p&&a!==b?'dif':''}">${b}</td></tr>`;
  const Um=(c,e)=>c.umbral===null?U.inalcanzable:T.pot(c.umbral,e,n),S=c=>c.q?uW(c.q.pico)+' '+U.pico:uW(c.Pout),FT=c=>c.termico&&isFinite(c.fT)?n(c.fT)+' mm':U.sinLente;
@@ -85,8 +86,15 @@ function bandas(W,h){const on=r.absorbe&&s.hayMedio&&s.hayBomba&&s.P>0,x1=20,x2=
  for(let i=0;i<k;i++)d+=`<circle cx="${x1+20+i*14}" cy="${yc+10}" r="4.5" class="at"/><circle cx="${x1+20+i*14}" cy="${yv-10}" r="4.5" class="hu"/>`;
  return`<rect x="${x1}" y="18" width="${x2-x1}" height="${yc-18}" class="banda"/><rect x="${x1}" y="${yv}" width="${x2-x1}" height="20" class="banda"/>`+d+(r.lasea?`<path d="M${x2-30} ${yc+4}V${yv-12}" class="fl la"/><path d="M${x2-35} ${yv-13}L${x2-30} ${yv-4}L${x2-25} ${yv-13}z" class="fp la"/>`:'')+`<text x="${x2+8}" y="${yc-4}">${U.bc}</text><text x="${x2+8}" y="${yv+14}">${U.bv}</text><text x="${x1}" y="${h-4}">${U.bandas}</text>`}
 // ---------- piezas, retos, botones
-function mostrarPieza(id){E.sel(id);const p=T.piezas[id];$('pieza').hidden=false;$('pz_t').textContent=p[0];$('pz_p').textContent=p[1]}
+function mostrarPieza(id){E.sel(id);const p=T.piezas[id];$('pieza').hidden=false;$('pieza').dataset.id=id;$('pz_t').textContent=p[0];$('pz_p').textContent=p[1]}
 $('pz_x').onclick=()=>{$('pieza').hidden=true;E.sel(null)};
+let piezaAct=null,nivel='div';try{nivel=localStorage.getItem('nivel')||'div'}catch(e){}
+function info(id){return (T.piezasInfo||{})[id]||((TEXTOS.es||{}).piezasInfo||{})[id]}
+function fichaP(id){piezaAct=id;const p=T.piezas[id],f=info(id);$('mi_t').textContent=p?p[0]:id;document.querySelectorAll('#mini .tabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.n===nivel);b.hidden=!f});
+ $('mi_c').innerHTML=f?f[nivel]:`<p>${p?p[1]:''}</p><p><i>${U.sinFicha}</i></p>`;$('mi_r').innerHTML=f&&f.refs&&f.refs.length?`<b>${U.referencias}</b><ul>${f.refs.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>`:'';const d=$('mini');if(!d.open){d.showModal?d.showModal():d.setAttribute('open','')}$('mi_c').scrollTop=0}
+document.querySelectorAll('#mini .tabs button').forEach(b=>b.onclick=()=>{nivel=b.dataset.n;try{localStorage.setItem('nivel',nivel)}catch(e){}fichaP(piezaAct)});
+$('mi_x').onclick=()=>$('mini').close?$('mini').close():$('mini').removeAttribute('open');$('mini').addEventListener('click',e=>{if(e.target.id==='mini')$('mi_x').onclick()});
+$('pz_mas').onclick=()=>{const id=$('pieza').dataset.id;if(id)fichaP(id)};
 function carga(m){hist.push({...s});reto=null;ant=null;s={...F.REF[m]};r=F.calc(s);pinta()}
 $('presets').innerHTML=Object.entries(T.familias).map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('');$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>carga(Object.keys(F.MEDIOS).find(k=>F.MEDIOS[k].plataforma===b.dataset.p)));
 $('retos').innerHTML=T.retos.map((x,i)=>`<button data-i="${i}">${x.t}</button>`).join('');$('retos').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=T.retos[b.dataset.i];carga(x.m);reto={...x};$('exp').scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -97,6 +105,19 @@ $('desarma').onclick=()=>{const v=E.abierto()>.5?0:1;E.abre(v);$('abrir').value=
 $('abrir').addEventListener('change',e=>{$('desarma').textContent=+e.target.value>.5?U.armar:U.desarmar});
 $('undo').onclick=()=>{const a=hist.pop();if(a){reto=null;s=a;r=F.calc(s);ant=null;pinta()}};
 $('reset').onclick=()=>carga(s.medio);
+// ---------- modo armar desde cero
+const KITS=T.kits||TEXTOS.es.kits;let modo='armados',kit='ndyag',elig={},yaEncendido=false;
+$('kit').innerHTML=Object.entries(KITS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function faltan(){return KITS[kit].slots.filter(([id,req])=>req&&elig[id]==null).map(([id])=>T.piezas[id][0])}
+function estadoKit(){const x={...F.REF[kit],hayMedio:false,hayBomba:false,hayHR:false,hayOC:false,hayLente:false};for(const[id,,vs]of KITS[kit].slots)if(elig[id]!=null)Object.assign(x,vs[elig[id]][1]);lim(x);return x}
+function bandeja(){const f=new Set(faltan());$('bandeja').innerHTML=(KITS[kit].nota?`<p class="nota" style="margin:4px 0">${KITS[kit].nota}</p>`:'')+KITS[kit].slots.map(([id,req,vs])=>`<div class="slot ${req&&elig[id]==null?'falta':''}"><b>${T.piezas[id][0]}<button class="i" data-fi="${id}" aria-label="${U.verFicha}">ⓘ</button></b><small>${req?U.requerida:U.opcional}</small><div class="vs">${vs.map((v,i)=>`<button data-s="${id}" data-i="${i}" aria-pressed="${elig[id]===i}">${v[0]}</button>`).join('')}</div></div>`).join('');
+ $('bandeja').querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>fichaP(b.dataset.fi));$('bandeja').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,i=+b.dataset.i,a={...s},k=KITS[kit].slots.find(z=>z[0]===id)[2][i][1];elig[id]=elig[id]===i?null:i;const y=estadoKit();fija(y,a,Object.keys(k).find(q=>q.startsWith('hay'))||Object.keys(k)[0]||'hayMedio');bandeja()})}
+function iniciaKit(k){kit=k;elig={};yaEncendido=false;ant=null;s=estadoKit();r=F.calc(s);bandeja();pinta()}
+$('kit').onchange=e=>iniciaKit(e.target.value);
+function ponModo(m){modo=m;document.body.classList.toggle('armar',m==='armar');E.soltar(m==='armar');document.querySelectorAll('.modos button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+ try{history.replaceState(null,'','#'+m)}catch(e){}if(m==='armar'){salFicha();iniciaKit($('kit').value)}else{ant=null;if(!s.hayMedio||!s.hayBomba||!s.hayHR||!s.hayOC)carga(s.medio);else pinta()}}
+document.querySelectorAll('.modos button').forEach(b=>b.onclick=()=>ponModo(b.dataset.m));
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='armar'||h==='armados')&&h!==modo)ponModo(h)});
 // pantalla completa: API del navegador; si el visor la bloquea, el panel 3D ocupa toda la ventana
 const esc=$('escena'),bc=$('completa');let lleno=false;
 function marca(v){lleno=v;esc.classList.toggle('lleno',v&&!document.fullscreenElement);document.body.classList.toggle('lleno',v);bc.textContent=v?U.salirCompleta:U.completa}
@@ -119,6 +140,6 @@ function abre(e){if(e.sim){salFicha();carga(e.sim);$('escena').scrollIntoView({b
 function salFicha(){if(!ficha)return;ficha=null;document.body.classList.remove('ficha');pinta()}
 $('buscar').oninput=lista;lista();
 document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',salFicha));
-E.inicia();pinta2();const ro=new ResizeObserver(()=>figuras());ro.observe($('figs'));
+E.inicia();ponModo(location.hash==='#armados'?'armados':'armar');const ro=new ResizeObserver(()=>figuras());ro.observe($('figs'));
 window.__sim={get s(){return s},get r(){return r}};
 })();

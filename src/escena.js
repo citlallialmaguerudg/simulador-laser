@@ -11,12 +11,12 @@ const key=new X.DirectionalLight(0xffffff,1.5);key.position.set(-4,9,5);key.cast
 const m=new X.Mesh(new X.BoxGeometry(22,.3,9),new X.MeshStandardMaterial({map:t,roughness:.55,metalness:.35}));m.position.y=-.15;m.receiveShadow=true;S.add(m);}
 const M=(c,r,me,o)=>new X.MeshStandardMaterial({color:c,roughness:r,metalness:me,...o});
 const mat={neg:M(0x1b1d1f,.5,.5),ace:M(0xb9bec2,.28,1),cob:M(0xc9794a,.35,1),oro:M(0xe0b860,.3,1),vid:M(0xbfe3ee,.05,.1,{transparent:true,opacity:.38}),gris:M(0x6d757a,.45,.6),rojo:M(0xb5322c,.5,.2)};
-let G=new X.Group(),pulsables=[],etiquetas=[],st,res,ex=0,exT=0,culpa=null,sel=null,hayFot=null;S.add(G);
+let soltar=false,vistos=new Set(),nuevos=new Set(),G=new X.Group(),pulsables=[],etiquetas=[],st,res,ex=0,exT=0,culpa=null,sel=null,hayFot=null;S.add(G);
 const Y=1.25;
 const cil=(r,l,m,seg=40,eje='x',open)=>{const a=new X.Mesh(new X.CylinderGeometry(r,r,l,seg,1,!!open),m);if(eje==='x')a.rotation.z=Math.PI/2;if(eje==='z')a.rotation.x=Math.PI/2;return a};
 const caj=(x,y,z,m)=>new X.Mesh(new X.BoxGeometry(x,y,z),m);
 // pieza: objeto + id + desplazamiento al desarmar
-function pz(obj,id,x,y,z,dx=0,dy=0,dz=0,lab){const g=new X.Group();g.add(obj);g.userData={id,p:[x,y,z],d:[dx,dy,dz]};g.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;o.userData.id=id;o.userData.g=g;pulsables.push(o)}});G.add(g);if(lab)etiquetas.push({g,id,dy:lab});return g;}
+function pz(obj,id,x,y,z,dx=0,dy=0,dz=0,lab){const g=new X.Group();g.add(obj);g.userData={id,p:[x,y,z],d:[dx,dy,dz],caida:soltar&&!vistos.has(id)?1:0};nuevos.add(id);g.traverse(o=>{if(o.isMesh){o.castShadow=!o.material.transparent;o.receiveShadow=true;o.userData.id=id;o.userData.g=g;pulsables.push(o)}});G.add(g);if(lab)etiquetas.push({g,id,dy:lab});return g;}
 const espejo=(id,x,s,tint)=>{const p=s;const anillo=new X.Group(),to=new X.Mesh(new X.TorusGeometry(.42,.1,16,48),mat.neg);to.rotation.y=Math.PI/2;const pl=new X.Shape();pl.absarc(0,0,.62,0,7);const h=new X.Path();h.absarc(0,0,.4,0,7,true);pl.holes.push(h);const placa=new X.Mesh(new X.ExtrudeGeometry(pl,{depth:.12,bevelEnabled:false,curveSegments:40}),mat.neg);placa.rotation.y=Math.PI/2;placa.position.x=-.06+s*.12;anillo.add(to,placa);
  const tlt=id==='oc'?Math.min(.22,st.tilt*.07):0;anillo.rotation.z=tlt;pz(anillo,id,x,Y,0,p*1.1);
  const v=cil(.39,.1,M(tint,.04,.25,{transparent:true,opacity:.62}),48),v2=cil(.4,.03,M(tint,.08,.9,{transparent:true,opacity:.7}));v2.position.x=-s*.06;const gl=new X.Group();gl.add(v,v2);gl.rotation.z=tlt;pz(gl,id,x,Y,0,p*.55,0,0,.95);
@@ -105,7 +105,7 @@ function arma(){
     const ref=new X.Mesh(new X.CylinderGeometry(.62,.62,lm*.95,40,1,true,q>0?0:Math.PI,Math.PI),new X.MeshStandardMaterial({color:0xe9d9a8,metalness:1,roughness:.22,side:2,transparent:true,opacity:.5}));ref.rotation.z=Math.PI/2;ref.rotation.x=0;ref.rotation.order='ZYX';const gr=new X.Group();gr.add(ref);gr.rotation.x=q>0?Math.PI/2*0:0;pz(gr,'refl',cx,Y,0,0,q*1.15,0,q>0?.75:0)}}
   else if(st.bomba==='desc'){const g=new X.Group(),f=caj(1.1,.6,.7,mat.gris),l=caj(.5,.2,.02,M(0x9ad7c5,.4,0,{emissive:0x4fae98,emissiveIntensity:.6}));f.position.y=.3;l.position.set(0,.36,.36);g.add(f,l);pz(g,'bomba',cx,0,-2,0,0,-.6,.9)}
   else{const g=new X.Group(),c={d808:0x8f2f3a,d940:0x6a3344,v532:0x2f8f4f}[st.bomba],q=caj(1,.62,.62,mat.gris),aa=caj(.12,.5,.5,M(c,.4,.2,{emissive:c,emissiveIntensity:st.P>0?.9:0}));aa.position.x=.53;g.add(q,aa);const p=cil(.1,.95,mat.ace,20,'y');p.position.y=-.78;g.add(p);for(let i=-2;i<3;i++){const al=caj(.07,.2,.6,mat.neg);al.position.set(i*.18,.4,0);g.add(al)}pz(g,'bomba',a-2.1,Y,0,-2.4,0,0,.8);
-   const lg=new X.Group(),ln=new X.Mesh(new X.SphereGeometry(.3,32,20),mat.vid);ln.scale.x=.35;const an=new X.Mesh(new X.TorusGeometry(.31,.05,12,40),mat.neg);an.rotation.y=Math.PI/2;const lp=cil(.07,.95,mat.ace,20,'y');lp.position.y=-.78;lg.add(ln,an,lp);pz(lg,'lente',a-.95,Y,0,-1.9,0,0,.6);
+   const lg=new X.Group(),ln=new X.Mesh(new X.SphereGeometry(.3,32,20),mat.vid);ln.scale.x=.35;const an=new X.Mesh(new X.TorusGeometry(.31,.05,12,40),mat.neg);an.rotation.y=Math.PI/2;const lp=cil(.07,.95,mat.ace,20,'y');lp.position.y=-.78;lg.add(ln,an,lp);if(st.hayLente!==false)pz(lg,'lente',a-.95,Y,0,-1.9,0,0,.6);
    if(st.P>0){const co=new X.Mesh(new X.CylinderGeometry(.06,.2,.9,24,1,true),new X.MeshBasicMaterial({color:{d808:0xff3040,d940:0xb03050,v532:0x40ff70}[st.bomba],transparent:true,opacity:.22,blending:X.AdditiveBlending,depthWrite:false}));co.rotation.z=-Math.PI/2;co.position.set(a-.5,Y,0);co.userData.haz=1;G.add(co)}}}
  if(st.qsw){const g=new X.Group(),q=caj(.5,.55,.55,M(0x3f5d8a,.4,.4)),v=cil(.16,.54,mat.vid),c=cil(.04,.4,mat.oro,12,'y'),p=cil(.1,.95,mat.ace,20,'y');c.position.y=.45;p.position.y=-.75;g.add(q,v,c,p);pz(g,'qsw',(cx+lm/2+b)/2,Y,0,0,0,1.5,.7)}
  {const g=new X.Group(),d=cil(.5,.22,mat.neg,48),n=cil(.28,.03,mat.gris,40),p=cil(.1,.85,mat.ace,20,'y'),ba=cil(.36,.1,mat.neg,32,'y');n.position.x=-.12;p.position.y=-.75;ba.position.y=-1.2;g.add(d,n,p,ba);pz(g,'med',b+2.3,Y,0,2.2,0,0,.8)}
@@ -132,7 +132,7 @@ function fotones(dt){fot.visible=!!hayFot&&ex<.15;if(!fot.visible)return;fm.colo
   fp[i*3]+=f.v.x*dt;fp[i*3+1]+=f.v.y*dt;fp[i*3+2]+=f.v.z*dt;
   if(f.eje){if(fp[i*3]<hayFot.a){fp[i*3]=hayFot.a;f.v.x=4}if(fp[i*3]>hayFot.b&&f.v.x>0&&fp[i*3]<hayFot.b+.2&&Math.random()<.8){fp[i*3]=hayFot.b;f.v.x=-4}if(fp[i*3]>hayFot.b+2.2)f.t=0}}
  fg.attributes.position.needsUpdate=true}
-function pon(){for(const g of G.children){const u=g.userData;if(u.p)g.position.set(u.p[0]+u.d[0]*ex,u.p[1]+u.d[1]*ex,u.p[2]+u.d[2]*ex);else if(u.haz)g.visible=ex<.06}}
+function pon(){for(const g of G.children){const u=g.userData;if(u.p)g.position.set(u.p[0]+u.d[0]*ex,u.p[1]+u.d[1]*ex+4*(u.caida||0)**2,u.p[2]+u.d[2]*ex);else if(u.haz)g.visible=ex<.06}}
 // etiquetas
 const v3=new X.Vector3();
 function etq(){const W=caja.clientWidth,h=caja.clientHeight,ya={};const usadas=[];for(const e of etiquetas){const ver=ex>.45||e.id===culpa||e.id===sel;if(!ver||ya[e.id]){if(e.el)e.el.hidden=true;continue}ya[e.id]=1;
@@ -150,6 +150,6 @@ cv.addEventListener('pointercancel',()=>{dn=null;O.enabled=true});
 const orig=new Map();function resalta(t){for(const o of pulsables){const id=o.userData.id,c=id===culpa,s=id===sel;if(c||s){if(!orig.has(o)){orig.set(o,o.material);o.material=o.material.clone();o.material.emissive=new X.Color(c?0xff4a3a:0x7fd8c0)}o.material.emissiveIntensity=quieto?.35:.25+.2*Math.sin(t*5)}else if(orig.has(o)){o.material=orig.get(o);orig.delete(o)}}}
 const ro=new ResizeObserver(()=>{const w=caja.clientWidth,h=caja.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();encuadra()});
 function encuadra(){if(!st)return;const m=Fisica.MEDIOS[st.medio],D=m.fibra?6.4:m.diodo?3:escala(st.L),ancho=D+5.6+ex*4.6,d=Math.max(7,ancho/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)*1.2);const dir=cam.position.clone().sub(O.target).normalize();cam.position.copy(O.target).addScaledVector(dir,Math.min(25,d));S.fog.near=d+6;S.fog.far=d+24}
-let t0=performance.now();(function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.05,((t||t0)-t0)/1000);t0=t||t0;if(!st)return;if(Math.abs(exT-ex)>.002){ex+=(exT-ex)*(quieto?1:Math.min(1,dt*6));pon();encuadra()}else if(ex!==exT){ex=exT;pon()}O.update();if(!quieto)fotones(dt);resalta((t||0)/1000);R.render(S,cam);etq()})();
-return{ficha(e){orig.clear();ficha(e);encuadra()},pinta(s,r,c){const dL=!st||st.L!==s.L;st={...s};res=r;culpa=c;orig.clear();arma();if(dL&&!dn)encuadra()},abre(v){exT=v},abierto:()=>exT,sel(i){sel=i},inicia(){ro.observe(caja)}};
+let t0=performance.now();(function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.05,((t||t0)-t0)/1000);t0=t||t0;if(!st)return;if(Math.abs(exT-ex)>.002){ex+=(exT-ex)*(quieto?1:Math.min(1,dt*6));pon();encuadra()}else if(ex!==exT){ex=exT;pon()}{let c=false;for(const g of G.children){const u=g.userData;if(u.caida>0){u.caida=quieto?0:Math.max(0,u.caida-dt*1.8);c=true}}if(c)pon()}O.update();if(!quieto)fotones(dt);resalta((t||0)/1000);R.render(S,cam);etq()})();
+return{ficha(e){orig.clear();ficha(e);encuadra()},soltar(v){soltar=v},pinta(s,r,c){const dL=!st||st.L!==s.L;st={...s};res=r;culpa=c;orig.clear();nuevos=new Set();arma();vistos=nuevos;if(dL&&!dn)encuadra()},abre(v){exT=v},abierto:()=>exT,sel(i){sel=i},inicia(){ro.observe(caja)}};
 };

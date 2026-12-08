@@ -21,7 +21,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px;padding:0
 .hud{position:absolute;left:14px;top:12px;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;right:14px;text-shadow:0 1px 6px #000}
 #estado{font-size:20px;font-weight:700}#estado.si{color:var(--men)}#estado.no{color:var(--roj)}#salida{font-size:20px;font-weight:600}
 .hb{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:12px;align-items:center}.hb input{flex:1;max-width:260px}
-#completa{margin-left:auto}#escena:fullscreen,#escena.lleno{position:fixed;inset:0;height:100%!important;width:100%;border-radius:0;border:0;z-index:50}body.lleno{overflow:hidden}
+#completa{margin-left:auto}
+.modos{display:flex;border:1px solid var(--lin);border-radius:22px;overflow:hidden}.modos button{min-height:40px;padding:0 16px;border:0;background:none;font-weight:600}.modos button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#armar{display:none;background:var(--pan);border-radius:10px;padding:12px 14px;gap:10px}body.armar #armar{display:grid}body.armar aside>fieldset,body.armar aside>.fila,body.armar #presets,body.armar #figs,body.armar #cat,body.armar #retos,body.armar [data-t=predice],body.armar #fuentes{display:none!important}
+.slot{border-top:1px solid var(--lin);padding-top:8px}.slot b{font-weight:600}.slot small{color:var(--sua);margin-left:6px}.slot .vs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.slot .vs button{min-height:40px;padding:4px 12px;border:1px dashed var(--lin);border-radius:8px;background:var(--bg);text-align:left;font-size:15px}.slot .vs button[aria-pressed=true]{border:1px solid var(--men);background:color-mix(in srgb,var(--men) 18%,var(--bg))}.slot.falta b{color:#e9c46a}
+#pz_mas{margin-top:8px;min-height:36px}
+#mini{max-width:min(720px,94vw);width:100%;max-height:88vh;border:1px solid var(--lin);border-radius:14px;background:var(--pan);color:var(--ink);padding:0;overflow:auto}#mini::backdrop{background:rgba(0,0,0,.6)}
+#mini .mh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;position:sticky;top:0;background:var(--pan)}#mini .mh strong{font-size:22px}#mini .mh button{min-width:44px;min-height:44px;border:0;background:none;color:var(--ink);font-size:20px}
+#mini .tabs{display:flex;gap:6px;padding:0 20px}#mini .tabs button{min-height:40px;padding:0 16px;border:1px solid var(--lin);border-radius:20px;background:none;color:var(--ink);font-weight:600}#mini .tabs button[aria-selected=true]{background:var(--men);color:#10201c;border-color:var(--men)}
+#mi_c{padding:8px 20px;line-height:1.6;font-size:16px}#mi_c h3{margin:18px 0 6px;font-size:17px}#mi_c .eq{display:block;margin:10px 0;padding:10px 14px;background:var(--bg);border-radius:8px;font-family:"Cambria Math","STIX Two Math",serif;font-size:18px;overflow-x:auto}#mi_r{padding:4px 20px 20px;font-size:14px;color:var(--sua)}#mi_r a{color:var(--men)}
+.slot b .i{margin-left:6px;border:0;background:none;color:var(--men);font-size:16px;cursor:pointer;min-width:28px;min-height:28px}
+#destello{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;background:radial-gradient(circle at 60% 45%,rgba(255,240,240,.85),rgba(255,60,60,.25) 35%,transparent 70%)}#destello.on{animation:fl 1.1s ease-out}@keyframes fl{0%{opacity:0}12%{opacity:1}100%{opacity:0}}#escena:fullscreen,#escena.lleno{position:fixed;inset:0;height:100%!important;width:100%;border-radius:0;border:0;z-index:50}body.lleno{overflow:hidden}
 .etq{position:absolute;left:0;top:0;background:#14181aee;border:1px solid var(--lin);border-radius:4px;padding:1px 8px;font-size:13px;white-space:nowrap;min-height:24px}.etq.mal{background:var(--roj);color:#210704;border-color:var(--roj);font-weight:600}
 #pieza{position:absolute;right:12px;bottom:60px;width:min(300px,calc(100% - 24px));background:#14181af2;border:1px solid var(--lin);border-radius:8px;padding:12px 14px;font-size:15px}#pz_x{float:right;background:none;border:0;min-width:32px;min-height:32px;margin:-6px -8px 0 0}#pieza p{margin:4px 0 0}
 .b{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--men);background:var(--men);color:#12211d;font-weight:600}.b:hover{filter:brightness(1.08)}.b.sec{background:#2d3438;color:var(--ink);border-color:var(--lin);font-weight:500}.b:disabled{opacity:.45;cursor:default}
@@ -43,12 +53,12 @@ body.ficha aside,body.ficha .dos>section:last-child,body.ficha #figs,body.ficha 
 @media(max-width:640px){main{display:flex;flex-direction:column;gap:14px}#escena{height:36vh;min-height:250px;flex:none;position:sticky;top:0;z-index:3}aside{order:2}.baj{order:1}.etq{font-size:12px;padding:0 5px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1 data-t="titulo">Taller de láseres</h1><div class="chips" id="presets" data-ta="elegir"></div><label class="lang" hidden><span data-t="idioma">Idioma</span> <select id="idioma"></select></label></header>
+<header><h1 data-t="titulo">Taller de láseres</h1><div class="modos" role="tablist"><button data-m="armar" data-t="mArmar">Armar desde cero</button><button data-m="armados" data-t="mArmados">Láseres armados</button></div><div class="chips" id="presets" data-ta="elegir"></div><label class="lang" hidden><span data-t="idioma">Idioma</span> <select id="idioma"></select></label></header>
 <main>
-<div id="escena"><canvas id="cv" data-ta="escena"></canvas><div class="hud" aria-live="polite"><span id="estado"></span><span id="salida"></span><span id="lamda"></span></div>
-<div id="pieza" hidden><button id="pz_x" data-ta="cerrar">✕</button><strong id="pz_t"></strong><p id="pz_p"></p></div>
+<div id="escena"><div id="destello"></div><canvas id="cv" data-ta="escena"></canvas><div class="hud" aria-live="polite"><span id="estado"></span><span id="salida"></span><span id="lamda"></span></div>
+<div id="pieza" hidden><button id="pz_x" data-ta="cerrar">✕</button><strong id="pz_t"></strong><p id="pz_p"></p><button class="b" id="pz_mas" data-t="verFicha">Ver ficha completa</button></div>
 <div class="hb"><button class="b" id="desarma" data-t="desarmar">Desarmar</button><input type="range" id="abrir" min="0" max="1" step=".01" value="0" data-ta="cuanto"><button class="b sec" id="completa" data-t="completa">Pantalla completa</button></div></div>
-<aside>
+<aside><div id="armar"><label class="c"><span data-t="elige">¿Qué láser quieres armar?</span><select id="kit"></select></label><h3 data-t="bandeja" style="margin:6px 0 0">Piezas</h3><div id="bandeja"></div></div>
 <div class="fila"><button class="b sec" id="undo" data-t="deshacer">Deshacer</button><button class="b sec" id="reset" data-t="restablecer">Restablecer</button></div>
 <fieldset><legend data-t="gMedio">Medio activo</legend><div id="g_medio"></div></fieldset>
 <fieldset><legend data-t="gBomba">Bombeo</legend><div id="g_bomba"></div></fieldset>
@@ -63,5 +73,6 @@ body.ficha aside,body.ficha .dos>section:last-child,body.ficha #figs,body.ficha 
 <details id="fuentes"></details>
 <p class="nota"><span data-t="nota"></span> <a href="docs/guia-docente.md" data-t="guia" style="color:var(--men)"></a></p>
 </div></main>
+<dialog id="mini"><div class="mh"><strong id="mi_t"></strong><button id="mi_x" data-ta="cerrar">✕</button></div><div class="tabs" role="tablist"><button data-n="div" data-t="divulgacion">Divulgación</button><button data-n="est" data-t="estudiante">Estudiante</button></div><div id="mi_c"></div><div id="mi_r"></div></dialog>
 <script src="datos/medios.js"></script><script src="datos/catalogo.js"></script><script src="src/fisica.js"></script><script src="textos/es.js"></script><script src="textos/es-catalogo.js"></script><script src="textos/en.js"></script><script src="textos/en-catalogo.js"></script><script src="textos/pt.js"></script><script src="textos/pt-catalogo.js"></script><script src="textos/fr.js"></script><script src="textos/fr-catalogo.js"></script><script src="textos/de.js"></script><script src="textos/de-catalogo.js"></script><script src="textos/zh.js"></script><script src="textos/zh-catalogo.js"></script><script src="src/idioma.js"></script><script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="src/escena.js"></script><script src="src/app.js"></script>
 </body></html>

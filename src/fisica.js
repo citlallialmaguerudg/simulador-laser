@@ -7,7 +7,7 @@ const D=root.DATOS,MEDIOS=D.medios,BOMBEOS=D.bombeos,ESPEJOS=D.espejos,REF={};fo
 function calc(s){
  if(MEDIOS[s.medio].diodo)return calcDiodo(s);
  const m=MEDIOS[s.medio],b=BOMBEOS[s.bomba],bmax=s.bomba==='desc'&&m.Imax?m.Imax:b.max,fib=!!m.fibra,liq=!!m.liquido,lcm=m.lam*1e-7,L=s.L/10,l=s.l/10,hnuL=H*C/lcm;
- const Le=fib?l*m.n:L-l*(1-1/m.n),Lopt=fib?l*m.n:L+l*(m.n-1), lampara=s.bomba==='lamp', ap=m.ap||(m.gas?.07:.15), wp=fib?m.w:lampara?.15:m.gas?.05:s.spot*1e-4;
+ const Le=fib?l*m.n:L-l*(1-1/m.n),Lopt=fib?l*m.n:L+l*(m.n-1), lampara=s.bomba==='lamp', ap=m.ap||(m.gas?.07:.15), wp=fib?m.w:lampara?.15:m.gas?.05:s.hayLente===false?Math.max(.12,s.spot*1e-4):s.spot*1e-4;
  const zc=m.gas||liq?Le/2:Math.min(1.5+l/2,Le/2), R1=s.R1/10,R2=s.R2/10, k1=R1?1/R1:0,k2=R2?1/R2:0;
  const bombea=s.hayBomba&&s.hayMedio;
  const absorbe=m.gas?s.bomba==='desc':s.bomba==='desc'||s.bomba==='corr'?false:lampara?m.lamp>0:!!m.abs[s.bomba];
@@ -77,7 +77,7 @@ function calcDiodo(s){
   umbral:bombea&&Ith<=bmax?Ith:null,curva,q:null,hnuL:hnu,fT:Infinity,termico:false,dnu:C/(2*(m.ng||m.n)*Lc),Le:m.n*Lc,verificado:m.verificado,max:bmax,diodo:true,Jtr,eta,Ith};
 }
 // Qué cambios mínimos, hacia la configuración de referencia del medio, devuelven la emisión.
-const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica','ml','shg'];
+const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','hayLente','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica','ml','shg'];
 function arreglos(s){
  if(calc(s).lasea)return[];const r=REF[s.medio];
  const dif=CLAVES.filter(k=>s[k]!==r[k]);
