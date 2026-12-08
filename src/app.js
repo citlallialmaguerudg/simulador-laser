@@ -34,7 +34,7 @@ function pinta2(){if(ficha)return;
  $('t_l').textContent=dio?T.ctl.ldiodo:fib?T.ctl.lfibra:liq?T.ctl.lchorro:gas?T.ctl.ltubo:T.ctl.l;$('t_spot').textContent=dio?T.ctl.spotdiodo:T.ctl.spot;$('t_Roc').textContent=dio?T.ctl.Rocdiodo:fib?T.ctl.Rocfibra:T.ctl.Roc;$('t_perd').textContent=dio?T.ctl.perddiodo:T.ctl.perd;
  $('k_spot').min=dio?2:liq?5:30;$('k_spot').max=dio?200:liq?100:500;$('k_spot').step=dio?1:5;
  const oc=(id,v)=>{const e=$(id);(e.closest('label')||e).hidden=v};
- oc('w_spot',!(dio||liq||(!gas&&!fib&&s.bomba!=='lamp'&&s.bomba!=='desc')));oc('k_esp',dio);oc('k_R1',dio||fib);oc('k_R2',dio||fib);oc('w_tilt',dio||fib);oc('w_L',dio||fib);
+ oc('w_spot',!(dio||liq||(!gas&&!fib&&s.bomba!=='lamp'&&s.bomba!=='desc')));oc('k_esp',dio||fib);oc('k_R1',dio||fib);oc('k_R2',dio||fib);oc('w_tilt',dio||fib);oc('w_L',dio||fib);
  oc('k_modo',dio||gas&&s.medio!=='co2');oc('k_shg',dio||M.lam>3000);oc('k_termica',dio||fib||liq||gas);oc('w_flujo',!liq);oc('w_T',!dio);oc('k_Rb',!dio);
  for(const f of document.querySelectorAll('aside fieldset'))f.hidden=![...f.querySelectorAll('label')].some(e=>!e.hidden);
  $('k_medio').innerHTML=Object.keys(F.MEDIOS).filter(k=>F.MEDIOS[k].plataforma===pl).map(k=>`<option value="${k}">${T.medios[k]}</option>`).join('');
@@ -53,6 +53,7 @@ function explica(c){let h='';
  if(reto&&!reto.resp){h=`<h2>${U.quePasara}</h2><p>${reto.q}</p><div class="fila"><button class="b" data-r="1">${U.si}</button><button class="b" data-r="0">${U.no}</button><button class="b sec" data-r="x">${U.salir}</button></div>`;$('exp').innerHTML=h;$('exp').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>responde(x.dataset.r));return}
  if(reto&&reto.resp!=null){const ac=reto.resp===r.lasea;h+=`<p class="veredicto">${ac?U.acerto:U.fallo} ${r.lasea?U.siguio:U.apago}</p>`}
  if(c)h+=`<h2>${c.t}</h2><p>${c.p}</p>`;else h+=`<h2>${ant&&!ant.ca.lasea?U.volvio:U.supera}</h2><p>${r.q?U.qsw(n(r.q.r),uW(r.q.pico)):U.amplifica(n(r.gan/r.delta))}</p>`;
+ if(r.qNo)h+=`<p class="veredicto" style="color:#e9c46a">${U.qNo(uT(r.tau))}</p>`;
  if(r.ml&&!r.ml.ok)h+=`<p class="veredicto" style="color:#e9c46a">${U.mlNo(n(r.ml.modos))}</p>`;else if(r.ml)h+=`<p>${U.mlSi(n(r.ml.modos),uT(r.ml.tp),n(r.ml.frep/1e6))}</p>`;if(r.shg)h+=`<p>${U.shgTxt(n(r.shg.eta*100),r.shg.lam)}</p>`;
  if(!ant&&!c)h+=`<p>${U.inicio}</p>`;
  if(ant)h+=`<p class="cambio"><b>${T.ctl[ant.k]||U.cambio}:</b> ${T.efecto(ant.k,ant.a,s,ant.ca,r,n)}</p>`;
@@ -68,7 +69,7 @@ function pc(x,l){return l?n(x*100)+' %':x>13.8?'> 60 dB':x>2.3?'+'+n(4.343*x)+' 
 function figuras(){
  const mx=Math.max(r.gan,r.delta,.02)*1.05,w=x=>Math.max(0,x/mx*100);const N={util:[U.pUtil,'#e9c46a'],hr:[U.pHr,'#8fa3ad'],int:[U.pInt,'#b08968'],dif:[U.pDif,'#e76f51'],qsw:[U.pQsw,'#6d8fc7']};
  const vis=Object.keys(N).filter(k=>r.pd[k]>r.delta*.015);
- $('bal').innerHTML=`<div class="bl"><span>${U.gana}</span><div class="bar"><i style="width:${w(r.gan)}%;background:#8fd6c0"></i></div></div><div class="bl"><span>${U.pierde}</span><div class="bar">${vis.map(k=>`<i style="width:${w(r.pd[k])}%;background:${N[k][1]}"></i>`).join('')}</div></div><p class="ley">${vis.map(k=>`<span><i style="background:${N[k][1]}"></i>${N[k][0]}</span>`).join('')}</p>`;
+ $('bal').innerHTML=`<div class="bl"><span>${U.gana}</span><div class="bar" style="position:relative"><i style="width:${w(r.gan)}%;background:#8fd6c0;opacity:${r.lasea?.45:1}"></i>${r.lasea?`<b style="position:absolute;left:${w(r.delta)}%;top:-3px;bottom:-3px;width:3px;background:#fff"></b>`:''}</div></div><div class="bl"><span>${U.pierde}</span><div class="bar">${vis.map(k=>`<i style="width:${w(r.pd[k])}%;background:${N[k][1]}"></i>`).join('')}</div></div>${r.lasea?`<p class="ley">${U.satura}</p>`:''}<p class="ley">${vis.map(k=>`<span><i style="background:${N[k][1]}"></i>${N[k][0]}</span>`).join('')}</p>`;
  curva();estab();niveles()}
 const svg=(id,f)=>{const e=$(id),W=e.clientWidth||300,h=e.clientHeight||190;e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.innerHTML=f(W,h)};
 function curva(){svg('f_curva',(W,h)=>{const b={max:r.max},mx=Math.max(...r.curva.map(c=>c[1]),1e-12),x=p=>14+(W-28)*p/b.max,y=v=>h-30-(h-62)*v/mx;
@@ -77,7 +78,7 @@ function estab(){svg('f_est',(W,h)=>{const R=2.2,k=Math.min(W-30,h-20)/2/R,X=g=>
  return p+`<line x1="${X(-R)}" x2="${X(R)}" y1="${Y(0)}" y2="${Y(0)}" class="eje"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(-R)}" y2="${Y(R)}" class="eje"/><text x="${X(R)}" y="${Y(0)+18}" text-anchor="end">g₁</text><text x="${X(0)-8}" y="${Y(R)+12}" text-anchor="end">g₂</text><text x="${X(R)+6}" y="${Y(R)+12}" text-anchor="start"></text><circle cx="${X(r.g1)}" cy="${Y(r.g2)}" r="7" class="${r.estable?'pt':'pt mal'}"/>`})}
 function niveles(){svg('f_niv',(W,h)=>{if(F.MEDIOS[s.medio].diodo)return bandas(W,h);const m=F.MEDIOS[s.medio],tres=m.niveles===3,q3=m.niveles==='q3',A=h-26,y={b:A,l:tres?A:q3?A-9:A-42,s:56,p:24},x1=20,x2=W*.62,on=s.hayBomba&&s.hayMedio&&r.absorbe&&s.P>0;
  const l=(yy,a,b,c='niv')=>`<line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" class="${c}"/>`,fl=(x,a,b,c)=>`<path d="M${x} ${a}V${b+(a<b?-8:8)}" class="fl ${c}"/><path d="M${x-5} ${b+(a<b?-9:9)}L${x} ${b}L${x+5} ${b+(a<b?-9:9)}z" class="fp ${c}"/>`;
- const cx=x2-20;let k='';const nd=on?m.gas?6:Math.max(1,Math.round(10*Math.sqrt(Math.min(1,Math.max(0,r.lasea?Math.min(r.f2,tres?.55:r.f2):r.f2))))):0;for(let i=0;i<nd;i++)k+=`<circle cx="${W*.36+i*13}" cy="${y.s-7}" r="4.5" class="at"/>`;
+ const cx=x2-20;let k='';const nd=on?m.gas?6:Math.max(1,Math.round(10*Math.sqrt(Math.min(1,Math.max(0,r.lasea&&r.f2th!=null?Math.min(r.f2,r.f2th):r.f2))))):0;for(let i=0;i<nd;i++)k+=`<circle cx="${W*.36+i*13}" cy="${y.s-7}" r="4.5" class="at"/>`;
  return l(y.p,x1,W*.3)+l(y.s,W*.3,x2)+(tres?'':l(y.l,W*.3,x2))+l(y.b,x1,x2)+(on?fl(x1+24,y.b,y.p,'bo')+fl(W*.27,y.p,y.s,'de'):'')+(r.lasea?fl(cx,y.s,y.l,'la'):'')+(tres||q3||!r.lasea?'':fl(W*.34,y.l,y.b,'de'))+k+`<text x="${x2+8}" y="${y.s+5}">${U.excitado}</text>${tres?'':`<text x="${x2+8}" y="${y.l+(q3?-3:5)}">${U.bajo}</text>`}<text x="${x2+8}" y="${y.b+(q3?14:5)}">${U.fundamental}</text><text x="${x1}" y="${h-4}">${tres?U.tres:q3?U.casiTres:U.cuatro}</text>`})}
 function fuentes(){const m=F.MEDIOS[s.medio],e=$('fuentes');e.innerHTML=`<summary>${U.fuentes}: ${T.medios[s.medio]} · <span class="v ${m.verificado}">${U.verif[m.verificado]}</span></summary><ul>${m.fuentes.map(f=>`<li><b>${f[0]}:</b> ${f[2]?`<a href="${f[2]}" target="_blank" rel="noopener">${f[1]}</a>`:f[1]}</li>`).join('')}</ul>`}
 function bandas(W,h){const on=r.absorbe&&s.hayMedio&&s.hayBomba&&s.P>0,x1=20,x2=W*.62,yc=40,yv=h-46,k=on?Math.max(1,Math.min(8,Math.round(8*s.P/Math.max(1e-9,r.Ith||r.max)))):0;let d='';

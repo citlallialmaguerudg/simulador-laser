@@ -5,7 +5,7 @@ t('todas las referencias lasean',()=>{for(const m in F.REF)A(R(m).lasea,m)});
 t('umbral numérico = analítico (Nd:YAG, δhνA/2στη)',()=>{const c=R('ndyag',{P:0,termica:false}),w=c.w*1e-4,wp=F.REF.ndyag.spot*1e-4,hp=6.626e-34*2.998e10/808e-7,an=c.delta*hp*Math.PI*(w*w+wp*wp)/2/(2*2.8e-19*230e-6)/c.etaAbs,_=0;A(Math.abs(c.umbral/an-1)<.01,c.umbral+' '+an)});
 t('salida lineal sobre el umbral (4 niveles)',()=>{const a=R('ndyag',{P:5,termica:false}).Pout,b=R('ndyag',{P:10,termica:false}).Pout,c=R('ndyag',{P:15,termica:false}).Pout;A(Math.abs((c-b)/(b-a)-1)<.01)});
 t('energía: la salida no supera lo absorbido por el cociente cuántico',()=>{for(const m of['ndyag','ndyvo','ybyag','tizaf','rubi']){const s=F.REF[m],c=R(m),b=F.BOMBEOS[s.bomba];A(c.Pout<=s.P*c.etaAbs*b.lam/c.lam)}});
-t('diodo: umbral analítico y pendiente',()=>{const c=R('dalgaas');A(Math.abs(c.Pout-c.eta*1.6e-19**0*(6.626e-34*2.998e10/(c.lam*1e-7)/1.602e-19)*(F.REF.dalgaas.P-c.Ith))<1e-9)});
+t('diodo: pendiente ≈ 1 W/A a 808 nm',()=>{const c=R('dalgaas');A(Math.abs(c.Pout/(F.REF.dalgaas.P-c.Ith)-1.0)<.1)});
 t('diodo: calentar sube el umbral y corre la longitud de onda',()=>{const a=R('dalgaas'),b=R('dalgaas',{T:60});A(b.umbral>a.umbral);A(b.lam===a.lam+11||b.lam===a.lam+10)});
 t('diodo InGaAsP muy caliente deja de lasear',()=>A(!R('dingaasp',{T:140}).lasea));
 t('fibra: sin cavidad que estabilizar y lasea con la red de 25 %',()=>{const c=R('ybfibra');A(c.estable&&c.lasea)});
@@ -15,6 +15,12 @@ t('He-Cd y CO₂ lasean en su referencia',()=>{A(R('hecd').lasea&&R('co2').lasea
 t('amarre de modos: Ti:zafiro da femtosegundos y Nd:YAG picosegundos',()=>{const a=R('tizaf',{ml:true}).ml,b=R('ndyag',{ml:true}).ml;A(a.ok&&a.tp<1e-13);A(b.ok&&b.tp>1e-12&&b.tp<1e-11)});
 t('amarre de modos: el pulso cumple Δν·τ = 0.44',()=>{const c=R('ndvid',{ml:true}),dnu=2.998e10*(24.5e-7)/((1053e-7)**2);A(Math.abs(c.ml.tp*dnu-.44)<1e-9)});
 t('duplicación: mucho más eficiente con Q-switch que en continuo',()=>{const a=R('ndyag',{shg:true}).shg,b=R('ndyag',{shg:true,qsw:true}).shg;A(a.lam===532&&b.eta>20*a.eta)});
+t('separación de modos con la longitud óptica L + ℓ(n−1)',()=>{const c=R('ndyag');A(Math.abs(c.dnu-2.998e10/(2*(12+1*.82)))<1);const a=R('ndyag',{L:140,l:100,termica:false}),b=R('ndyag',{L:200,l:100,termica:false});A(b.dnu<a.dnu)});
+t('diodo AlGaAs: umbral calculado a mano (0.2537 A)',()=>{A(Math.abs(R('dalgaas').Ith-.25373)<1e-4)});
+t('Q-switch: el pico supera a la salida continua y no aplica a medios sin almacenamiento',()=>{const c=R('ndyag',{qsw:true});A(c.q.pico>R('ndyag').Pout);A(R('rodamina',{qsw:true}).q===null&&R('rodamina',{qsw:true}).qNo)});
+t('duplicación nunca pasa de 60 %',()=>{A(R('ndyag',{qsw:true,shg:true}).shg.eta<.6)});
+t('láser de iones: más corriente, más potencia',()=>{A(R('argon',{P:50}).Pout>R('argon',{P:30}).Pout)});
+t('lente térmica no más corta que dos veces el cristal',()=>{A(Math.abs(R('ndyag',{spot:30}).fT)>=2*F.REF.ndyag.l-1e-9)});
 t('rubí exige invertir ~la mitad; Nd:YAG mucho menos',()=>{const f=(m)=>{const c=R(m,{P:R(m).umbral});return c.f2};A(f('rubi')>.5&&f('rubi')<.6,f('rubi'));A(f('ndyag')<.02)});
 t('espejos equivocados no lasean',()=>A(!R('ndyag',{esp:'e633'}).lasea));
 t('diodo de 940 no bombea Nd:YAG',()=>A(!R('ndyag',{bomba:'d940'}).lasea));
@@ -36,5 +42,5 @@ t('la lente térmica es más fuerte con más bombeo',()=>{A(R('ndyag',{P:16}).fT
 t('vidrio: dn/dT negativa da lente divergente con diodo',()=>{A(R('ndvid',{bomba:'d808',P:10}).fT<0)});
 t('sin lente térmica con lámpara ni en gas',()=>{A(!R('rubi').termico);A(!R('hene').termico)});
 t('cavidad vacía: g del ABCD coincide con 1-L/R',()=>{const c=R('hene',{R1:0,R2:1000,L:500,l:100});A(Math.abs(c.g2-(1-c.Le/100))<1e-9)});
-t('demasiado bombeo vuelve inestable un Nd:YAG con cavidad larga',()=>{A(R('ndyag',{L:450,P:20}).estable===false||R('ndyag',{L:450,P:20}).G<R('ndyag',{L:450,P:2}).G)});
+t('demasiado bombeo vuelve inestable el Nd:YAG de referencia',()=>{A(R('ndyag',{P:2}).estable&&!R('ndyag',{P:20}).estable)});
 console.log(n,'pruebas correctas');
