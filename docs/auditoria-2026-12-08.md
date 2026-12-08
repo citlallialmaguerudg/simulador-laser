@@ -86,6 +86,5 @@ Ejecución
 
 ## Atención a los hallazgos (2026-12-08)
 
-Corregidos: 1, 2, 3, 4, 5, 6, 7, 8 (rama «demasiado bombeo»), 9, 10 (lente no más corta que 2ℓ), 11, 12, 13, 16, 17, 18, 19, 20 y 24.
-Pendientes: 14 (fracción exacta por cara del diodo), 15 (γ de Degnan en casi tres niveles), 21 (tope de inversión y ASE en fibra),
-22 (índice de grupo del diodo), 23 (caída térmica del diodo) y 25 (valores por verificar en fuente primaria).
+Corregidos: 1 a 24, salvo 23 (la caída térmica del diodo queda declarada en docs/modelo.md) y la parte de ASE del 21 (declarada).
+Pendiente: 25 (valores por verificar en fuente primaria).

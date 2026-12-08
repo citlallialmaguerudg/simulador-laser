@@ -46,17 +46,20 @@ Ganancia modal logarítmica y transparencia dependiente de la temperatura:
 
 ```
 Γg = Γg₀ ln(J/J_tr),   J_tr(T) = J_tr(25 °C) e^((T − 25)/T₀),   λ(T) = λ₀ + 0.3 nm/K · (T − 25)
-I_th = J_tr e^(δ / (2 L Γg₀)) · área,   P = η_i (hν/q) (ln(1/R_f)/δ) (I − I_th)
+I_th = J_tr e^(δ / (2 L Γg₀)) · área,   P = η_i (hν/q) (α_m/(α_i + α_m)) F (I − I_th)
+F = (1 − R_f) / [(1 − R_f) + √(R_f/R_b)(1 − R_b)]   (fracción que sale por la cara frontal)
 ```
 
 ## Pulsos
 
 - **Q-switch:** modelo de Degnan con la inversión inicial r veces la de umbral.
 - **Amarre de modos:** pulsos limitados por transformada, Δν·τ = 0.44, con Δν el ancho de banda de ganancia del medio y
-  frecuencia de repetición c/2L. Si caben menos de tres modos no se forman pulsos.
+  frecuencia de repetición c/2L_ópt, con L_ópt = L + ℓ(n − 1). La separación de modos del diodo usa el índice de grupo. Si caben menos de tres modos no se forman pulsos.
 - **Duplicación de frecuencia:** eficiencia P_pico/(P_pico + P_sat), con P_sat = 1 kW como supuesto del modelo.
 
 ## Qué no incluye
+
+En el diodo: la caída de la pendiente con la temperatura (T₁) y la saturación térmica a corriente alta. En el Q-switch: la frecuencia de repetición (se calcula el límite de repetición lenta). En la fibra de iterbio bombeada a 976 nm, la inversión se limita a 50 % porque las secciones de absorción y emisión son casi iguales; la ganancia mostrada sigue sin incluir la emisión espontánea amplificada.
 
 Dinámica temporal, ruido, emisión espontánea amplificada en fibras, efectos de polarización, saturación espectral,
 quemado espacial de huecos, el cuello de botella del Er:YAG y la relajación cruzada del Tm.

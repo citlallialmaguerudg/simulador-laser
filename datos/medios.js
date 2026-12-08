@@ -64,7 +64,7 @@ const medios={
   fuentes:[['λ = 10.6 µm (también 9.6 µm); mezcla CO₂, N₂ y He; eficiencia superior a 10 %','RP Photonics, «CO₂ lasers»','https://www.rp-photonics.com/co2_lasers.html'],['Ganancia y corriente óptima; saturación calibrada para dar la potencia típica','Supuesto del modelo','']],
   ref:{bomba:'desc',P:30,esp:'e10600',Roc:85,L:1000,l:800,perd:.5,R2:5000}},
  // ---- Fibra: w radio del modo en el núcleo (cm); abs absorción del bombeo por la cubierta (1/cm); longitud l en mm.
- ybfibra:{plataforma:'fibra',banda:40,fibra:true,lam:1080,se:3e-21,sa:3e-23,tau:1e-3,N:5e19,n:1.45,niveles:'q3',abs:{d976:.005,d940:.0015,d980:.005},lamp:0,w:6e-4,color:0xd9d27a,verificado:'parcial',
+ ybfibra:{fcap:{d976:.5},plataforma:'fibra',banda:40,fibra:true,lam:1080,se:3e-21,sa:3e-23,tau:1e-3,N:5e19,n:1.45,niveles:'q3',abs:{d976:.005,d940:.0015,d980:.005},lamp:0,w:6e-4,color:0xd9d27a,verificado:'parcial',
   fuentes:[['Emisión 1030–1100 nm; bombeo a 975 nm; red de Bragg de salida con 25 % de reflectancia','RP Photonics, «Fiber lasers»','https://www.rp-photonics.com/fiber_lasers.html'],['Secciones eficaces, τ, dopaje, núcleo y absorción de la cubierta','Valores típicos de fibra de sílice; supuesto del modelo','']],
   ref:{bomba:'d976',P:10,esp:'e1064',Roc:25,L:5000,l:5000,perd:1}},
  erfibra:{plataforma:'fibra',banda:30,fibra:true,lam:1560,se:2.5e-21,sa:1.2e-21,tau:10e-3,N:1.5e19,n:1.45,niveles:'q3',abs:{d980:.003,d976:.0028},lamp:0,w:4e-4,color:0xf0b8c8,verificado:'no',
@@ -75,19 +75,19 @@ const medios={
   fuentes:[['Bombeo a 532 nm, cintura de bombeo de ~20 µm, sintonía de decenas de nm, energía almacenada solo unos ns','RP Photonics, «Dye lasers»','https://www.rp-photonics.com/dye_lasers.html'],['σ, τ y concentración de rodamina 6G','Valores típicos de libro de texto; pendientes de verificar','']],
   ref:{bomba:'v532',P:4,esp:'e590',Roc:96,L:200,l:.3,R1:100,R2:100,spot:20,perd:.5,flujo:true}},
  // ---- Diodos: Jtr densidad de corriente de transparencia (A/cm²); Gg0 ganancia modal logarítmica (1/cm); T0 temperatura característica (K); dl corrimiento (nm/K).
- dgan:{dl:0.05,plataforma:'diodo',banda:5,diodo:true,lam:445,Jtr:400,Gg0:40,T0:150,ai:8,etai:.8,n:2.5,niveles:4,abs:{},Imax:3,color:0x4060ff,verificado:'parcial',
+ dgan:{ng:2.6,dl:0.05,plataforma:'diodo',banda:5,diodo:true,lam:445,Jtr:400,Gg0:40,T0:150,ai:8,etai:.8,n:2.5,niveles:4,abs:{},Imax:3,color:0x4060ff,verificado:'parcial',
   fuentes:[['InGaN/GaN: 380–470 nm','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corrimiento ≈ 0.05 nm/K, mucho menor que en GaAs','Supuesto del modelo, a partir de la auditoría interna',''],['Corriente de transparencia, ganancia, T₀ y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:1.5,L:1000,l:1,spot:15,Roc:10,perd:8,Rb:95,T:25}},
- dalgainp:{dl:0.25,plataforma:'diodo',banda:6,diodo:true,lam:650,Jtr:250,Gg0:35,T0:70,ai:6,etai:.85,n:3.4,niveles:4,abs:{},Imax:3,color:0xff2030,verificado:'parcial',
+ dalgainp:{ng:3.9,dl:0.25,plataforma:'diodo',banda:6,diodo:true,lam:650,Jtr:250,Gg0:35,T0:70,ai:6,etai:.85,n:3.4,niveles:4,abs:{},Imax:3,color:0xff2030,verificado:'parcial',
   fuentes:[['AlGaInP/GaAs: 635–670 nm (corrimiento del modelo 0.25 nm/K)','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corriente de transparencia, ganancia, T₀ y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:1,L:1000,l:1,spot:50,Roc:10,perd:6,Rb:95,T:25}},
- dalgaas:{dl:0.3,plataforma:'diodo',banda:8,diodo:true,lam:808,Jtr:150,Gg0:30,T0:120,ai:4,etai:.9,n:3.6,niveles:4,abs:{},Imax:3,color:0xc02a50,verificado:'parcial',
+ dalgaas:{ng:4.0,dl:0.3,plataforma:'diodo',banda:8,diodo:true,lam:808,Jtr:150,Gg0:30,T0:120,ai:4,etai:.9,n:3.6,niveles:4,abs:{},Imax:3,color:0xc02a50,verificado:'parcial',
   fuentes:[['AlGaAs/GaAs: 720–850 nm; 808 nm a ~1.2 A y ~1.8 V para 1 W; corrimiento ≈ 0.3 nm/K','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corriente de transparencia, ganancia, T₀ y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:1.2,L:1000,l:1,spot:100,Roc:10,perd:4,Rb:95,T:25}},
- dingaas:{dl:0.3,plataforma:'diodo',banda:10,diodo:true,lam:976,Jtr:120,Gg0:30,T0:150,ai:3,etai:.92,n:3.5,niveles:4,abs:{},Imax:3,color:0x902a50,verificado:'parcial',
+ dingaas:{ng:3.8,dl:0.3,plataforma:'diodo',banda:10,diodo:true,lam:976,Jtr:120,Gg0:30,T0:150,ai:3,etai:.92,n:3.5,niveles:4,abs:{},Imax:3,color:0x902a50,verificado:'parcial',
   fuentes:[['InGaAs/GaAs: 900–1100 nm; los diodos de 940–980 nm son los más eficientes','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corriente de transparencia, ganancia, T₀ y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:1.2,L:1500,l:1.5,spot:100,Roc:10,perd:3,Rb:95,T:25}},
- dingaasp:{dl:0.5,plataforma:'diodo',banda:20,diodo:true,lam:1550,Jtr:200,Gg0:30,T0:60,ai:10,etai:.8,n:3.4,niveles:4,abs:{},Imax:.2,color:0x804060,verificado:'parcial',
+ dingaasp:{ng:3.6,dl:0.5,plataforma:'diodo',banda:20,diodo:true,lam:1550,Jtr:200,Gg0:30,T0:60,ai:10,etai:.8,n:3.4,niveles:4,abs:{},Imax:.2,color:0x804060,verificado:'parcial',
   fuentes:[['InGaAsP/InP: 1.2–2.0 µm (corrimiento del modelo 0.5 nm/K)','RP Photonics, «Laser diodes»','https://www.rp-photonics.com/laser_diodes.html'],['Corriente de transparencia, ganancia, T₀ (bajo, típico de InP) y pérdidas','Supuesto del modelo','']],
   ref:{bomba:'corr',P:.04,L:300,l:.3,spot:4,Roc:32,perd:10,Rb:95,T:25}}
 };

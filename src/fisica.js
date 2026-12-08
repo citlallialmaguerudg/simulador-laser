@@ -39,7 +39,7 @@ function calc(s){
   let gan=0,f2=0;
   if(bombea){if(m.gas){if(s.bomba==='desc'){const u=P/m.Iopt;gan=2*m.gmax*l*(m.ion?u*u:u*Math.exp(1-u))*tras}}
    else if(s.bomba==='desc')gan=-2*m.sa*m.N*l;
-   else{const x=P*etaAbs*m.tau/(hnuP*m.N*A*l);f2=x/(1+x);const g=(m.se*f2-m.sa*(1-f2))*m.N;gan=2*g*l*(g>0?tras:1)}}
+   else{const x=P*etaAbs*m.tau/(hnuP*m.N*A*l);f2=x/(1+x);if(m.fcap&&m.fcap[s.bomba])f2=Math.min(f2,m.fcap[s.bomba]);const g=(m.se*f2-m.sa*(1-f2))*m.N;gan=2*g*l*(g>0?tras:1)}}
   let out=0,fth=null;if(gan>delta){if(m.gas)out=.5*Math.PI*w*w*m.Isat*pd.util*(gan/delta-1);
    else{const N2=(delta/(2*l*tras)+m.sa*m.N)/(m.se+m.sa),fr=N2/m.N;fth=fr;if(fr<1){const exc=P*etaAbs*(1-fr)-N2*hnuP*A*l/m.tau,ov=fib?1:lampara?.7:w*w*(w*w+2*wp*wp)/((w*w+wp*wp)**2);out=Math.max(0,exc)*(hnuL/hnuP)*(pd.util/delta)*ov*tras}}}
   const o={fth,f,g1,g2,G,estable:est,w,wReal,wEnd,pd,delta,dx,tras,A,gan,f2,out};cache.set(P,o);return o};
@@ -51,7 +51,7 @@ function calc(s){
  const c=at(s.P),lasea=c.gan>c.delta;
  let q=null;const qNo=s.qsw&&lasea&&!m.gas&&m.tau<5e-5; if(s.qsw&&lasea&&!m.gas&&!qNo){const r=c.gan/c.delta;let y=.5;
   if(r>1.0001){let lo=1e-12,hi=1/r;for(let k=0;k<200;k++){const mid=(lo+hi)/2;if((1-mid)+Math.log(mid)/r>0)hi=mid;else lo=mid;}y=hi;
-   const eta=1-y,gamma=m.niveles===3?2:1,E=hnuL*c.A/(2*m.se*gamma)*c.pd.util*Math.log(1/y),tc=2*Lopt/(C*c.delta),tp=tc*r*eta/(r-1-Math.log(r));q={E,tp,pico:E/tp,r};}}
+   const eta=1-y,gamma=m.niveles===3?2:m.niveles==='q3'?1+m.sa/m.se:1,E=hnuL*c.A/(2*m.se*gamma)*c.pd.util*Math.log(1/y),tc=2*Lopt/(C*c.delta),tp=tc*r*eta/(r-1-Math.log(r));q={E,tp,pico:E/tp,r};}}
  // amarre de modos: pulsos limitados por el ancho de banda de ganancia (gaussiano, Δν·τ = 0.44)
  let ml=null;if(s.ml&&lasea){const dnu=C*(m.banda*1e-7)/(lcm*lcm),frep=C/(2*Lopt),tp=.44/dnu,modos=dnu/frep;ml={tp,frep,modos,pico:modos>=3?c.out/(frep*tp):0,ok:modos>=3}}
  const shg=duplica(s,m.lam,c.out,q?q.pico:ml&&ml.ok?ml.pico:c.out,lasea);
@@ -69,12 +69,12 @@ function calcDiodo(s){
  const pd={util:-Math.log(Rf),hr:-Math.log(Rb),int:2*s.perd*Lc,dif:0,qsw:0,trip:0},delta=pd.util+pd.hr+pd.int;
  const bombea=s.hayMedio&&s.hayBomba&&s.bomba==='corr';
  const gan=I=>{if(!bombea||I<=0)return-2*Lc*m.Gg0*3;const J=I/Ar;return 2*Lc*m.Gg0*Math.max(-3,Math.log(J/Jtr))};
- const Ith=Jtr*Math.exp(delta/(2*Lc*m.Gg0))*Ar,eta=m.etai*pd.util/delta;
+ const Ith=Jtr*Math.exp(delta/(2*Lc*m.Gg0))*Ar,Rf_=Math.exp(-pd.util),Rb_=Math.exp(-pd.hr),fr_=(1-Rf_)/((1-Rf_)+Math.sqrt(Rf_/Rb_)*(1-Rb_)),eta=m.etai*((pd.util+pd.hr)/delta)*fr_;
  const out=I=>bombea&&I>Ith?eta*(hnu/q)*(I-Ith):0;
  const curva=[];for(let i=0;i<=80;i++){const I=bmax*i/80;curva.push([I,out(I)])}
  const g=gan(s.P),lasea=bombea&&s.P>Ith;
  return{lam:Math.round(lam),g1:.5,g2:.5,G:.25,estable:true,w:s.spot,ok:true,pd,delta,dx:0,tras:1,etaAbs:0,absorbe:s.bomba==='corr',gan:g,f2:0,lasea,Pout:out(s.P),
-  umbral:bombea&&Ith<=bmax?Ith:null,curva,q:null,hnuL:hnu,fT:Infinity,termico:false,dnu:C/(2*m.n*Lc),Le:m.n*Lc,verificado:m.verificado,max:bmax,diodo:true,Jtr,eta,Ith};
+  umbral:bombea&&Ith<=bmax?Ith:null,curva,q:null,hnuL:hnu,fT:Infinity,termico:false,dnu:C/(2*(m.ng||m.n)*Lc),Le:m.n*Lc,verificado:m.verificado,max:bmax,diodo:true,Jtr,eta,Ith};
 }
 // Qué cambios mínimos, hacia la configuración de referencia del medio, devuelven la emisión.
 const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica','ml','shg'];

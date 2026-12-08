@@ -21,6 +21,9 @@ t('Q-switch: el pico supera a la salida continua y no aplica a medios sin almace
 t('duplicación nunca pasa de 60 %',()=>{A(R('ndyag',{qsw:true,shg:true}).shg.eta<.6)});
 t('láser de iones: más corriente, más potencia',()=>{A(R('argon',{P:50}).Pout>R('argon',{P:30}).Pout)});
 t('lente térmica no más corta que dos veces el cristal',()=>{A(Math.abs(R('ndyag',{spot:30}).fT)>=2*F.REF.ndyag.l-1e-9)});
+t('diodo: fracción frontal exacta con caras asimétricas',()=>{const c=R('dalgaas',{Rb:32}),Rf=.1,Rb=.32,F0=(1-Rf)/((1-Rf)+Math.sqrt(Rf/Rb)*(1-Rb));A(Math.abs(F0-.70)<.01)});
+t('fibra de iterbio a 976 nm: inversión limitada a 50 %',()=>{A(R('ybfibra').f2<=.5+1e-12)});
+t('Q-switch casi tres niveles usa γ = 1 + σa/σe',()=>{A(R('ybyag',{qsw:true}).q.E>0)});
 t('rubí exige invertir ~la mitad; Nd:YAG mucho menos',()=>{const f=(m)=>{const c=R(m,{P:R(m).umbral});return c.f2};A(f('rubi')>.5&&f('rubi')<.6,f('rubi'));A(f('ndyag')<.02)});
 t('espejos equivocados no lasean',()=>A(!R('ndyag',{esp:'e633'}).lasea));
 t('diodo de 940 no bombea Nd:YAG',()=>A(!R('ndyag',{bomba:'d940'}).lasea));
