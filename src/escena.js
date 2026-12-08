@@ -48,7 +48,8 @@ function diodo(m){
  medidor(lc/2+1.2);hazLibre(lc/2+.95,.6,0);pon()}
 function colorante(m){
  const D=escala(st.L),a=-D/2,b=D/2,tint=0xffc070;
- if(st.hayHR)espejo('hr',a,-1,tint);if(st.hayOC)espejo('oc',b,1,tint);
+ if(st.hayHR)espejo(st.ml?'sesam':'hr',a,-1,st.ml?0x202428:tint);if(st.hayOC)espejo('oc',b,1,tint);
+ if(st.shg){const k=caj(.3,.3,.3,M(0xd8f0ff,.05,.1,{transparent:true,opacity:.55}));pz(k,'ktp',b+1,Y,0,.6,.9,0,.45)}
  if(st.hayMedio){const g=new X.Group(),bo=caj(.12,.3,.12,mat.ace),ch=caj(.02,.9,.3,M(m.color,.1,0,{transparent:true,opacity:.7,emissive:m.color,emissiveIntensity:st.hayBomba&&st.P>0?.6:.1}));bo.position.y=.65;ch.rotation.y=.5;g.add(bo,ch);pz(g,'chorro',0,Y,0,0,1.2,0,.6);
   const re=caj(.7,.5,.7,M(0x3a4248,.5,.4));const rg=new X.Group();rg.add(re);pz(rg,'bombacol',0,.25,-1.6,0,0,-.8,.5);
   const tu=cil(.04,1.5,M(0xff9a4a,.3,0,{transparent:true,opacity:.6}),12,'z');const tg=new X.Group();tg.add(tu);pz(tg,'bombacol',0,1.6,-.8,0,0,0)}
@@ -115,7 +116,7 @@ function color(l){if(l>700)return 0xff2a4a;if(l<400)return 0x9a4dff;let r=0,g=0,
  return new X.Color(r,g,b).getHex()}
 function haz(a,b){
  if(!res.lasea){hayFot=st.hayMedio&&st.hayBomba&&res.absorbe&&st.P>0?{esp:1,a,b}:null}else{
- const g=new X.Group();g.userData.haz=1;const col=color(res.lam),f=Math.max(.6,Math.min(1.5,res.w/280));
+ const g=new X.Group();g.userData.haz=1;const col=color(res.shg?res.shg.lam:res.lam),f=Math.max(.6,Math.min(1.5,res.w/280));
  for(const[r,o]of[[.022,.95],[.055,.35],[.11,.1]]){const pts=[];for(let i=0;i<=40;i++){const u=i/40;pts.push(new X.Vector2(r*f*(.8+.6*u*u),a+(b+2.2-a)*u))}
   const m=new X.Mesh(new X.LatheGeometry(pts,20),new X.MeshBasicMaterial({color:r<.03?new X.Color(col).lerp(new X.Color(1,1,1),.45):col,transparent:true,opacity:o,blending:X.AdditiveBlending,depthWrite:false}));m.rotation.z=-Math.PI/2;m.position.set(0,Y,0);m.rotation.y=0;g.add(m)}
  const pt=new X.PointLight(col,1.4,3);pt.position.set(b+2,Y,0);g.add(pt);G.add(g);hayFot={esp:.35,a,b};}

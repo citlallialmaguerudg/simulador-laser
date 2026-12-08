@@ -32,7 +32,7 @@ function calc(s){
   else{w=wEnd=w2=ap;const t=Math.abs(2*G-1),M=t+Math.sqrt(Math.max(0,t*t-1));unst=2*Math.log(M);}
   const wReal=w; w=lampara?.15:Math.min(w,ap);const est=fib||estable;
   const pd={util:-Math.log(RO),hr:-Math.log(RH),int:-2*Math.log(1-s.perd/200),
-   dif:fib?0:estable?(lampara?0:2*clip(ap,wEnd))+clip(.6,w2):unst+(Math.abs(unst)<.02?.03:0),qsw:s.qsw?.04:0,trip:liq&&!s.flujo?3:0};
+   dif:fib?0:estable?(lampara?0:2*clip(ap,wEnd))+clip(.6,w2):unst+(Math.abs(unst)<.02?.03:0),qsw:s.qsw?.04:s.ml?.02:0,trip:liq&&!s.flujo?3:0};
   const delta=pd.util+pd.hr+pd.int+pd.dif+pd.qsw+pd.trip;
   const th=fib?0:s.tilt*1e-3,dx=th*Le/Math.max(.02,Math.abs(1-G)),tras=Math.exp(-2*dx*dx/(w*w+wp*wp)),A=fib?Math.PI*w*w:Math.PI*(w*w+wp*wp)/2;
   // ganancia de ida y vuelta, pequeña señal (nepers)
@@ -52,10 +52,15 @@ function calc(s){
  let q=null; if(s.qsw&&lasea&&!m.gas){const r=c.gan/c.delta;let y=.5;
   if(r>1.0001){let lo=1e-12,hi=1/r;for(let k=0;k<200;k++){const mid=(lo+hi)/2;if((1-mid)+Math.log(mid)/r>0)hi=mid;else lo=mid;}y=hi;
    const eta=1-y,gamma=m.niveles===3?2:1,E=hnuL*c.A/(2*m.se*gamma)*c.pd.util*Math.log(1/y),tc=2*Le/(C*c.delta),tp=tc*r*eta/(r-1-Math.log(r));q={E,tp,pico:E/tp,r};}}
- return{lam:m.lam,g1:c.g1,g2:c.g2,G:c.G,estable:c.estable,w:c.wReal*1e4,ok,pd:c.pd,delta:c.delta,dx:c.dx*1e4,tras:c.tras,etaAbs,absorbe,gan:c.gan,f2:c.f2,lasea,Pout:c.out,umbral,curva,q,hnuL,
+ // amarre de modos: pulsos limitados por el ancho de banda de ganancia (gaussiano, Δν·τ = 0.44)
+ let ml=null;if(s.ml&&lasea){const dnu=C*(m.banda*1e-7)/(lcm*lcm),frep=C/(2*Le),tp=.44/dnu,modos=dnu/frep;ml={tp,frep,modos,pico:modos>=3?c.out/(frep*tp):0,ok:modos>=3}}
+ const shg=duplica(s,m.lam,c.out,q?q.pico:ml&&ml.ok?ml.pico:c.out,lasea);
+ return{ml,shg,lam:m.lam,g1:c.g1,g2:c.g2,G:c.G,estable:c.estable,w:c.wReal*1e4,ok,pd:c.pd,delta:c.delta,dx:c.dx*1e4,tras:c.tras,etaAbs,absorbe,gan:c.gan,f2:c.f2,lasea,Pout:c.out,umbral,curva,q,hnuL,
   fT:c.f*10,termico:optico,dnu:C/(2*Le),Le,verificado:m.verificado,max:bmax,fibra:fib,triplete:liq&&!s.flujo};
 }
 
+// Duplicación de frecuencia: eficiencia P/(P+Psat) con la potencia pico (Psat supuesto del modelo, 1 kW).
+function duplica(s,lam,Pmed,Ppico,lasea){if(!s.shg||!lasea)return null;const eta=Ppico/(Ppico+1e3);return{lam:Math.round(lam/2),eta,P:Pmed*eta}}
 // Diodo láser: ganancia modal logarítmica Γg = Γg0·ln(J/Jtr), con Jtr(T) = Jtr·exp((T−25)/T0).
 // s.l = longitud del chip (mm), s.spot = ancho de franja (µm), s.Roc = cara frontal (%), s.Rb = cara trasera (%), s.perd = pérdidas internas (1/cm), s.P = corriente (A), s.T = temperatura (°C).
 function calcDiodo(s){
@@ -72,7 +77,7 @@ function calcDiodo(s){
   umbral:bombea&&Ith<=bmax?Ith:null,curva,q:null,hnuL:hnu,fT:Infinity,termico:false,dnu:C/(2*m.n*Lc),Le:m.n*Lc,verificado:m.verificado,max:bmax,diodo:true,Jtr,eta,Ith};
 }
 // Qué cambios mínimos, hacia la configuración de referencia del medio, devuelven la emisión.
-const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica'];
+const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica','ml','shg'];
 function arreglos(s){
  if(calc(s).lasea)return[];const r=REF[s.medio];
  const dif=CLAVES.filter(k=>s[k]!==r[k]);

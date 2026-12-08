@@ -12,6 +12,9 @@ t('fibra: sin cavidad que estabilizar y lasea con la red de 25 %',()=>{const c=R
 t('fibra: la eficiencia no supera el cociente cuántico',()=>{const c=R('ybfibra');A(c.Pout<10*976/1080)});
 t('colorante sin flujo no lasea por los tripletes',()=>{A(R('rodamina').lasea);A(!R('rodamina',{flujo:false}).lasea)});
 t('He-Cd y CO₂ lasean en su referencia',()=>{A(R('hecd').lasea&&R('co2').lasea&&R('argon').lasea&&R('kripton').lasea)});
+t('amarre de modos: Ti:zafiro da femtosegundos y Nd:YAG picosegundos',()=>{const a=R('tizaf',{ml:true}).ml,b=R('ndyag',{ml:true}).ml;A(a.ok&&a.tp<1e-13);A(b.ok&&b.tp>1e-12&&b.tp<1e-11)});
+t('amarre de modos: el pulso cumple Δν·τ = 0.44',()=>{const c=R('ndvid',{ml:true}),dnu=2.998e10*(24.5e-7)/((1053e-7)**2);A(Math.abs(c.ml.tp*dnu-.44)<1e-9)});
+t('duplicación: mucho más eficiente con Q-switch que en continuo',()=>{const a=R('ndyag',{shg:true}).shg,b=R('ndyag',{shg:true,qsw:true}).shg;A(a.lam===532&&b.eta>20*a.eta)});
 t('rubí exige invertir ~la mitad; Nd:YAG mucho menos',()=>{const f=(m)=>{const c=R(m,{P:R(m).umbral});return c.f2};A(f('rubi')>.5&&f('rubi')<.6,f('rubi'));A(f('ndyag')<.02)});
 t('espejos equivocados no lasean',()=>A(!R('ndyag',{esp:'e633'}).lasea));
 t('diodo de 940 no bombea Nd:YAG',()=>A(!R('ndyag',{bomba:'d940'}).lasea));

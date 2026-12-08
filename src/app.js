@@ -1,6 +1,7 @@
 (function(){
 const U=T.ui,F=Fisica,$=i=>document.getElementById(i),n=x=>{if(!isFinite(x))return'∞';const a=Math.abs(x);return x.toLocaleString(T.num,a===0?{}:a>=100?{maximumFractionDigits:0}:a>=10?{maximumFractionDigits:1}:a>=.01?{maximumFractionDigits:2}:{maximumSignificantDigits:2})};
 const uW=p=>p>=1e6?n(p/1e6)+' MW':p>=1e3?n(p/1e3)+' kW':p>=1?n(p)+' W':p>=1e-3?n(p*1e3)+' mW':p>0?n(p*1e6)+' µW':'0 W';
+const uT=t=>t<1e-12?n(t*1e15)+' fs':t<1e-9?n(t*1e12)+' ps':n(t*1e9)+' ns';
 const uJ=e=>e>=1?n(e)+' J':e>=1e-3?n(e*1e3)+' mJ':n(e*1e6)+' µJ';
 let s={...F.REF.ndyag},r=F.calc(s),ant=null,hist=[],reto=null,gesto=null;
 const E=Escena($('cv'),$('escena'),{pieza:mostrarPieza,L:v=>{if(!gesto)gesto={...s};cambia('L',Math.round(v/5)*5,true)},finL:()=>{gesto=null}});
@@ -11,12 +12,12 @@ const curv={0:T.plano,100:'100 mm',200:'200 mm',500:'500 mm',1000:'1000 mm'};
 $('g_medio').innerHTML=sel('medio',T.medios)+rng('l',1,100,1)+`<label class="chk" id="w_flujo"><input type="checkbox" id="k_flujo"> ${T.ctl.flujo}</label>`+rng('T',0,150,1)+sel('Rb',{32:'32 % (cortada)',95:'95 % (recubierta)'});
 $('g_bomba').innerHTML=sel('bomba',T.bombeos)+rng('P',0,20,.1)+rng('spot',30,500,10);
 $('g_cav').innerHTML=rng('L',50,1000,5)+sel('R1',curv)+sel('R2',curv)+rng('tilt',0,3,.05)+`<label class="chk"><input type="checkbox" id="k_termica"> ${T.ctl.termica}</label>`;
-$('g_esp').innerHTML=sel('esp',T.espejos)+rng('Roc',4,99.8,.2)+rng('perd',0,25,.5)+`<label class="chk"><input type="checkbox" id="k_qsw"> ${T.ctl.qsw}</label>`;
+$('g_esp').innerHTML=sel('esp',T.espejos)+rng('Roc',4,99.8,.2)+rng('perd',0,25,.5)+sel('modo',T.modos)+`<label class="chk"><input type="checkbox" id="k_shg"> ${T.ctl.shg}</label>`;
 $('g_piezas').innerHTML=['hayMedio','hayBomba','hayHR','hayOC'].map(k=>`<label class="chk"><input type="checkbox" id="k_${k}"> ${T.ctl[k]}</label>`).join('');
-const txt=['medio','bomba','esp'],num=['l','P','spot','L','R1','R2','tilt','Roc','perd','T','Rb'],bool=['qsw','termica','flujo','hayMedio','hayBomba','hayHR','hayOC'];
+const txt=['medio','bomba','esp','modo'],num=['l','P','spot','L','R1','R2','tilt','Roc','perd','T','Rb'],bool=['shg','termica','flujo','hayMedio','hayBomba','hayHR','hayOC'];
 for(const k of[...txt,...num,...bool]){const el=$('k_'+k),es=el.type==='range';el.addEventListener(es?'input':'change',()=>{if(es&&!gesto)gesto={...s};cambia(k,bool.includes(k)?el.checked:num.includes(k)?+el.value:el.value,es)});if(es)el.addEventListener('change',()=>{gesto=null})}
 function cambia(k,v,arr){const a=arr&&gesto?gesto:{...s};if(!arr||gesto&&hist[hist.length-1]!==gesto)hist.push(a);
- const x={...s,[k]:v};
+ const x={...s,[k]:v};if(k==='modo'){x.qsw=v==='qsw';x.ml=v==='ml';delete x.modo}
  if(k==='medio'&&F.MEDIOS[s.medio].plataforma!==F.MEDIOS[v].plataforma){Object.assign(x,F.REF[v])}
  else if(k==='medio'&&(x.bomba==='desc'||x.bomba==='corr')){x.P=F.REF[v].P;if(F.MEDIOS[v].diodo)Object.assign(x,{l:F.REF[v].l,spot:F.REF[v].spot,perd:F.REF[v].perd})}
  if(k==='bomba'){const M=F.MEDIOS[x.medio];x.P=x.bomba===F.REF[x.medio].bomba?F.REF[x.medio].P:((v==='desc'||v==='corr')&&M.Imax?M.Imax:F.BOMBEOS[v].max)/2}
@@ -34,16 +35,16 @@ function pinta2(){if(ficha)return;
  $('k_spot').min=dio?2:liq?5:30;$('k_spot').max=dio?200:liq?100:500;$('k_spot').step=dio?1:5;
  const oc=(id,v)=>{const e=$(id);(e.closest('label')||e).hidden=v};
  oc('w_spot',!(dio||liq||(!gas&&!fib&&s.bomba!=='lamp'&&s.bomba!=='desc')));oc('k_esp',dio);oc('k_R1',dio||fib);oc('k_R2',dio||fib);oc('w_tilt',dio||fib);oc('w_L',dio||fib);
- oc('k_qsw',dio||fib||liq||gas);oc('k_termica',dio||fib||liq||gas);oc('w_flujo',!liq);oc('w_T',!dio);oc('k_Rb',!dio);
+ oc('k_modo',dio||gas&&s.medio!=='co2');oc('k_shg',dio||M.lam>3000);oc('k_termica',dio||fib||liq||gas);oc('w_flujo',!liq);oc('w_T',!dio);oc('k_Rb',!dio);
  for(const f of document.querySelectorAll('aside fieldset'))f.hidden=![...f.querySelectorAll('label')].some(e=>!e.hidden);
  $('k_medio').innerHTML=Object.keys(F.MEDIOS).filter(k=>F.MEDIOS[k].plataforma===pl).map(k=>`<option value="${k}">${T.medios[k]}</option>`).join('');
- for(const k of[...txt,...num])$('k_'+k).value=s[k];for(const k of bool)$('k_'+k).checked=s[k];
+ for(const k of[...txt,...num])if(k!=='modo')$('k_'+k).value=s[k];$('k_modo').value=s.qsw?'qsw':s.ml?'ml':'cw';for(const k of bool)$('k_'+k).checked=s[k];
  const o={T:n(s.T)+' °C',l:fib?n(s.l/1000)+' m':n(s.l)+' mm',P:T.pot(s.P,s,n),spot:n(s.spot)+' µm',L:n(s.L)+' mm',tilt:n(s.tilt)+' mrad',Roc:n(s.Roc)+' %',perd:dio?n(s.perd)+' /cm':n(s.perd)+' %'};for(const k in o)$('o_'+k).textContent=o[k];
  document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===pl));$('f_est').closest('section').hidden=dio||fib;
  const c=r.lasea?null:T.causa(s,r,n);E.pinta(s,r,c&&c.z);
  const pulso=s.bomba==='lamp';
  $('estado').className=r.lasea?'si':'no';$('estado').textContent=r.lasea?U.lasea:U.noLasea;
- $('salida').textContent=!r.lasea?'':r.q?`${uJ(r.q.E)} ${U.en} ${n(r.q.tp*1e9)} ns`:uW(r.Pout)+(pulso?' '+U.pico:'');
+ $('salida').textContent=!r.lasea?'':(r.q?`${uJ(r.q.E)} ${U.en} ${n(r.q.tp*1e9)} ns`:r.ml&&r.ml.ok?`${uW(r.Pout)} · ${U.pulsos} ${uT(r.ml.tp)}`:uW(r.Pout)+(pulso?' '+U.pico:''))+(r.shg?` → ${uW(r.shg.P)} ${U.en} ${r.shg.lam} nm`:'');
  $('lamda').textContent=r.lasea?`${r.lam} nm${r.lam>700?', '+U.ir:''}`:'';
  $('undo').disabled=!hist.length;
  explica(c);datos();figuras();fuentes();
@@ -52,6 +53,7 @@ function explica(c){let h='';
  if(reto&&!reto.resp){h=`<h2>${U.quePasara}</h2><p>${reto.q}</p><div class="fila"><button class="b" data-r="1">${U.si}</button><button class="b" data-r="0">${U.no}</button><button class="b sec" data-r="x">${U.salir}</button></div>`;$('exp').innerHTML=h;$('exp').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>responde(x.dataset.r));return}
  if(reto&&reto.resp!=null){const ac=reto.resp===r.lasea;h+=`<p class="veredicto">${ac?U.acerto:U.fallo} ${r.lasea?U.siguio:U.apago}</p>`}
  if(c)h+=`<h2>${c.t}</h2><p>${c.p}</p>`;else h+=`<h2>${ant&&!ant.ca.lasea?U.volvio:U.supera}</h2><p>${r.q?U.qsw(n(r.q.r),uW(r.q.pico)):U.amplifica(n(r.gan/r.delta))}</p>`;
+ if(r.ml&&!r.ml.ok)h+=`<p class="veredicto" style="color:#e9c46a">${U.mlNo(n(r.ml.modos))}</p>`;else if(r.ml)h+=`<p>${U.mlSi(n(r.ml.modos),uT(r.ml.tp),n(r.ml.frep/1e6))}</p>`;if(r.shg)h+=`<p>${U.shgTxt(n(r.shg.eta*100),r.shg.lam)}</p>`;
  if(!ant&&!c)h+=`<p>${U.inicio}</p>`;
  if(ant)h+=`<p class="cambio"><b>${T.ctl[ant.k]||U.cambio}:</b> ${T.efecto(ant.k,ant.a,s,ant.ca,r,n)}</p>`;
  if(c){const fx=F.arreglos(s);if(fx.length){h+=`<p class="sub">${fx[0].length>1?U.todo:fx.length>1?U.cualquiera:U.esto}</p><div class="fila">`;
@@ -60,7 +62,7 @@ function explica(c){let h='';
 }
 function datos(){const p=ant?ant.ca:null,q=ant?ant.a:s,f=(t,a,b)=>`<tr><th scope="row">${t}</th><td>${p?a:''}</td><td class="${p&&a!==b?'dif':''}">${b}</td></tr>`;
  const Um=(c,e)=>c.umbral===null?U.inalcanzable:T.pot(c.umbral,e,n),S=c=>c.q?uW(c.q.pico)+' '+U.pico:uW(c.Pout),FT=c=>c.termico&&isFinite(c.fT)?n(c.fT)+' mm':U.sinLente;
- $('datos').innerHTML=`<thead><tr><th></th><th>${p?U.antes:''}</th><th>${U.ahora}</th></tr></thead><tbody>`+f(U.dSalida,p&&S(p),S(r))+f(U.dLam,p&&p.lam+' nm',r.lam+' nm')+f(U.dUmbral,p&&Um(p,q),Um(r,s))+f(U.dGan,p&&pc(p.gan),pc(r.gan))+f(U.dPerd,p&&pc(1-Math.exp(-p.delta),1),pc(1-Math.exp(-r.delta),1))+f(U.dRadio,p&&(p.estable?n(p.w)+' µm':'—'),r.estable?n(r.w)+' µm':'—')+f(U.dEst,p&&n(p.G),n(r.G))+f(U.dModos,p&&n(p.dnu/1e6)+' MHz',n(r.dnu/1e6)+' MHz')+f(U.dTerm,p&&FT(p),FT(r))+'</tbody>';}
+ $('datos').innerHTML=`<thead><tr><th></th><th>${p?U.antes:''}</th><th>${U.ahora}</th></tr></thead><tbody>`+f(U.dSalida,p&&S(p),S(r))+f(U.dLam,p&&p.lam+' nm',r.lam+' nm')+f(U.dUmbral,p&&Um(p,q),Um(r,s))+f(U.dGan,p&&pc(p.gan),pc(r.gan))+f(U.dPerd,p&&pc(1-Math.exp(-p.delta),1),pc(1-Math.exp(-r.delta),1))+f(U.dRadio,p&&(p.estable?n(p.w)+' µm':'—'),r.estable?n(r.w)+' µm':'—')+f(U.dEst,p&&n(p.G),n(r.G))+f(U.dModos,p&&n(p.dnu/1e6)+' MHz',n(r.dnu/1e6)+' MHz')+f(U.dTerm,p&&FT(p),FT(r))+(r.ml||p&&p.ml?f(U.dPulso,p&&(p.ml&&p.ml.ok?uT(p.ml.tp):'—'),r.ml&&r.ml.ok?uT(r.ml.tp):'—'):'')+(r.shg||p&&p.shg?f(U.dShg,p&&(p.shg?uW(p.shg.P):'—'),r.shg?uW(r.shg.P):'—'):'')+'</tbody>';}
 function pc(x,l){return l?n(x*100)+' %':x>13.8?'> 60 dB':x>2.3?'+'+n(4.343*x)+' dB':(x<0?'−':'+')+n(Math.abs(Math.exp(x)-1)*100)+' %'}
 // ---------- figuras
 function figuras(){
@@ -95,7 +97,7 @@ $('abrir').addEventListener('change',e=>{$('desarma').textContent=+e.target.valu
 $('undo').onclick=()=>{const a=hist.pop();if(a){reto=null;s=a;r=F.calc(s);ant=null;pinta()}};
 $('reset').onclick=()=>carga(s.medio);
 // ---------- catálogo
-const CAT=window.CATALOGO||[];let ficha=null;
+const CAT=(window.CATALOGO||[]).map(e=>{const c=(T.cat&&T.cat[e.id])||TEXTOS.es.cat[e.id];return{...e,n:c[0],em:c[1],bo:c[2],dis:c[3]}});let ficha=null;
 function lista(){const q=$('buscar').value.trim().toLowerCase(),fs={};for(const e of CAT)if(!q||(e.n+' '+e.em+' '+e.bo+' '+e.dis).toLowerCase().includes(q))(fs[e.f]=fs[e.f]||[]).push(e);
  $('lista').innerHTML=Object.entries(fs).map(([f,es])=>`<h4>${U.fams[f]} · ${es.length}</h4><div class="chips">${es.map(e=>`<button data-c="${e.id}" class="${e.sim?'sim':''}">${e.n}</button>`).join('')}</div>`).join('');
  $('lista').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>abre(CAT.find(e=>e.id===b.dataset.c)))}
