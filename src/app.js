@@ -8,30 +8,38 @@ const E=Escena($('cv'),$('escena'),{pieza:mostrarPieza,L:v=>{if(!gesto)gesto={..
 const sel=(k,o)=>`<label class="c"><span>${T.ctl[k]}</span><select id="k_${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
 const rng=(k,a,b,p)=>`<label class="c" id="w_${k}"><span><span id="t_${k}">${T.ctl[k]}</span><output id="o_${k}"></output></span><input type="range" id="k_${k}" min="${a}" max="${b}" step="${p}"></label>`;
 const curv={0:T.plano,100:'100 mm',200:'200 mm',500:'500 mm',1000:'1000 mm'};
-$('g_medio').innerHTML=sel('medio',T.medios)+rng('l',1,100,1);
+$('g_medio').innerHTML=sel('medio',T.medios)+rng('l',1,100,1)+`<label class="chk" id="w_flujo"><input type="checkbox" id="k_flujo"> ${T.ctl.flujo}</label>`+rng('T',0,150,1)+sel('Rb',{32:'32 % (cortada)',95:'95 % (recubierta)'});
 $('g_bomba').innerHTML=sel('bomba',T.bombeos)+rng('P',0,20,.1)+rng('spot',30,500,10);
 $('g_cav').innerHTML=rng('L',50,1000,5)+sel('R1',curv)+sel('R2',curv)+rng('tilt',0,3,.05)+`<label class="chk"><input type="checkbox" id="k_termica"> ${T.ctl.termica}</label>`;
 $('g_esp').innerHTML=sel('esp',T.espejos)+rng('Roc',4,99.8,.2)+rng('perd',0,25,.5)+`<label class="chk"><input type="checkbox" id="k_qsw"> ${T.ctl.qsw}</label>`;
 $('g_piezas').innerHTML=['hayMedio','hayBomba','hayHR','hayOC'].map(k=>`<label class="chk"><input type="checkbox" id="k_${k}"> ${T.ctl[k]}</label>`).join('');
-const txt=['medio','bomba','esp'],num=['l','P','spot','L','R1','R2','tilt','Roc','perd'],bool=['qsw','termica','hayMedio','hayBomba','hayHR','hayOC'];
+const txt=['medio','bomba','esp'],num=['l','P','spot','L','R1','R2','tilt','Roc','perd','T','Rb'],bool=['qsw','termica','flujo','hayMedio','hayBomba','hayHR','hayOC'];
 for(const k of[...txt,...num,...bool]){const el=$('k_'+k),es=el.type==='range';el.addEventListener(es?'input':'change',()=>{if(es&&!gesto)gesto={...s};cambia(k,bool.includes(k)?el.checked:num.includes(k)?+el.value:el.value,es)});if(es)el.addEventListener('change',()=>{gesto=null})}
 function cambia(k,v,arr){const a=arr&&gesto?gesto:{...s};if(!arr||gesto&&hist[hist.length-1]!==gesto)hist.push(a);
  const x={...s,[k]:v};
- if(k==='medio'){const gA=F.MEDIOS[s.medio].gas,gB=F.MEDIOS[v].gas;if(gA!==gB)x.l=F.REF[v].l}
- if(k==='bomba')x.P=x.bomba===F.REF[x.medio].bomba?F.REF[x.medio].P:F.BOMBEOS[v].max/2;
+ if(k==='medio'&&F.MEDIOS[s.medio].plataforma!==F.MEDIOS[v].plataforma){Object.assign(x,F.REF[v])}
+ else if(k==='medio'&&(x.bomba==='desc'||x.bomba==='corr')){x.P=F.REF[v].P;if(F.MEDIOS[v].diodo)Object.assign(x,{l:F.REF[v].l,spot:F.REF[v].spot,perd:F.REF[v].perd})}
+ if(k==='bomba'){const M=F.MEDIOS[x.medio];x.P=x.bomba===F.REF[x.medio].bomba?F.REF[x.medio].P:((v==='desc'||v==='corr')&&M.Imax?M.Imax:F.BOMBEOS[v].max)/2}
  lim(x);fija(x,a,k)}
-function lim(x){const gas=F.MEDIOS[x.medio].gas,mi=gas?100:1,ma=gas?600:100;x.l=Math.min(ma,Math.max(mi,x.l));x.L=Math.min(1000,Math.max(x.L,x.l+40,50))}
+const RANGO={solido:[1,100,1],tubo:[100,1000,10],fibra:[500,30000,100],colorante:[.1,2,.05],diodo:[.2,3,.05]};
+function lim(x){const m=F.MEDIOS[x.medio],[mi,ma]=RANGO[m.plataforma];x.l=Math.min(ma,Math.max(mi,x.l));if(m.fibra)x.L=x.l;else if(!m.diodo)x.L=Math.min(m.gas?2000:1000,Math.max(x.L,x.l+(m.liquido?20:40),50))}
 function fija(x,a,k){const ca=F.calc(a);s=x;r=F.calc(s);ant={a,ca,k};pinta()}
 // ---------- pintado
 let pend=false;function pinta(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;pinta2()})}
 function pinta2(){
- const gas=F.MEDIOS[s.medio].gas,b=F.BOMBEOS[s.bomba];
- const kP=$('k_P');kP.max=b.max;kP.step=b.max/200;$('t_P').textContent=s.bomba==='desc'?T.ctl.Pgas:s.bomba==='lamp'?T.ctl.Plamp:T.ctl.P;
- $('k_l').min=gas?100:1;$('k_l').max=gas?600:100;$('k_L').min=Math.max(50,Math.ceil((s.l+40)/5)*5);
- $('w_spot').hidden=s.bomba==='lamp'||s.bomba==='desc'||!!gas;
+ const M=F.MEDIOS[s.medio],pl=M.plataforma,gas=!!M.gas,dio=!!M.diodo,fib=!!M.fibra,liq=!!M.liquido,mx=r.max;
+ const kP=$('k_P');kP.max=mx;kP.step=mx/200;$('t_P').textContent=dio?T.ctl.Pdiodo:s.bomba==='desc'?T.ctl.Pgas:s.bomba==='lamp'?T.ctl.Plamp:T.ctl.P;
+ const[mi,ma,st]=RANGO[pl];$('k_l').min=mi;$('k_l').max=ma;$('k_l').step=st;$('k_L').max=gas?2000:1000;$('k_L').min=Math.max(50,Math.ceil((s.l+40)/5)*5);
+ $('t_l').textContent=dio?T.ctl.ldiodo:fib?T.ctl.lfibra:liq?T.ctl.lchorro:gas?T.ctl.ltubo:T.ctl.l;$('t_spot').textContent=dio?T.ctl.spotdiodo:T.ctl.spot;$('t_Roc').textContent=dio?T.ctl.Rocdiodo:fib?T.ctl.Rocfibra:T.ctl.Roc;$('t_perd').textContent=dio?T.ctl.perddiodo:T.ctl.perd;
+ $('k_spot').min=dio?2:liq?5:30;$('k_spot').max=dio?200:liq?100:500;$('k_spot').step=dio?1:5;
+ const oc=(id,v)=>{const e=$(id);(e.closest('label')||e).hidden=v};
+ oc('w_spot',!(dio||liq||(!gas&&!fib&&s.bomba!=='lamp'&&s.bomba!=='desc')));oc('k_esp',dio);oc('k_R1',dio||fib);oc('k_R2',dio||fib);oc('w_tilt',dio||fib);oc('w_L',dio||fib);
+ oc('k_qsw',dio||fib||liq||gas);oc('k_termica',dio||fib||liq||gas);oc('w_flujo',!liq);oc('w_T',!dio);oc('k_Rb',!dio);
+ for(const f of document.querySelectorAll('aside fieldset'))f.hidden=![...f.querySelectorAll('label')].some(e=>!e.hidden);
+ $('k_medio').innerHTML=Object.keys(F.MEDIOS).filter(k=>F.MEDIOS[k].plataforma===pl).map(k=>`<option value="${k}">${T.medios[k]}</option>`).join('');
  for(const k of[...txt,...num])$('k_'+k).value=s[k];for(const k of bool)$('k_'+k).checked=s[k];
- const o={l:n(s.l)+' mm',P:T.pot(s.P,s,n),spot:n(s.spot)+' µm',L:n(s.L)+' mm',tilt:n(s.tilt)+' mrad',Roc:n(s.Roc)+' %',perd:n(s.perd)+' %'};for(const k in o)$('o_'+k).textContent=o[k];
- document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===s.medio));
+ const o={T:n(s.T)+' °C',l:fib?n(s.l/1000)+' m':n(s.l)+' mm',P:T.pot(s.P,s,n),spot:n(s.spot)+' µm',L:n(s.L)+' mm',tilt:n(s.tilt)+' mrad',Roc:n(s.Roc)+' %',perd:dio?n(s.perd)+' /cm':n(s.perd)+' %'};for(const k in o)$('o_'+k).textContent=o[k];
+ document.querySelectorAll('[data-p]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===pl));$('f_est').closest('section').hidden=dio||fib;
  const c=r.lasea?null:T.causa(s,r,n);E.pinta(s,r,c&&c.z);
  const pulso=s.bomba==='lamp';
  $('estado').className=r.lasea?'si':'no';$('estado').textContent=r.lasea?U.lasea:U.noLasea;
@@ -53,7 +61,7 @@ function explica(c){let h='';
 function datos(){const p=ant?ant.ca:null,q=ant?ant.a:s,f=(t,a,b)=>`<tr><th scope="row">${t}</th><td>${p?a:''}</td><td class="${p&&a!==b?'dif':''}">${b}</td></tr>`;
  const Um=(c,e)=>c.umbral===null?U.inalcanzable:T.pot(c.umbral,e,n),S=c=>c.q?uW(c.q.pico)+' '+U.pico:uW(c.Pout),FT=c=>c.termico&&isFinite(c.fT)?n(c.fT)+' mm':U.sinLente;
  $('datos').innerHTML=`<thead><tr><th></th><th>${p?U.antes:''}</th><th>${U.ahora}</th></tr></thead><tbody>`+f(U.dSalida,p&&S(p),S(r))+f(U.dLam,p&&p.lam+' nm',r.lam+' nm')+f(U.dUmbral,p&&Um(p,q),Um(r,s))+f(U.dGan,p&&pc(p.gan),pc(r.gan))+f(U.dPerd,p&&pc(1-Math.exp(-p.delta),1),pc(1-Math.exp(-r.delta),1))+f(U.dRadio,p&&(p.estable?n(p.w)+' µm':'—'),r.estable?n(r.w)+' µm':'—')+f(U.dEst,p&&n(p.G),n(r.G))+f(U.dModos,p&&n(p.dnu/1e6)+' MHz',n(r.dnu/1e6)+' MHz')+f(U.dTerm,p&&FT(p),FT(r))+'</tbody>';}
-function pc(x,l){return l?n(x*100)+' %':x>2.3?'×'+n(Math.exp(x)):(x<0?'−':'+')+n(Math.abs(Math.exp(x)-1)*100)+' %'}
+function pc(x,l){return l?n(x*100)+' %':x>13.8?'> 60 dB':x>2.3?'+'+n(4.343*x)+' dB':(x<0?'−':'+')+n(Math.abs(Math.exp(x)-1)*100)+' %'}
 // ---------- figuras
 function figuras(){
  const mx=Math.max(r.gan,r.delta,.02)*1.05,w=x=>Math.max(0,x/mx*100);const N={util:[U.pUtil,'#e9c46a'],hr:[U.pHr,'#8fa3ad'],int:[U.pInt,'#b08968'],dif:[U.pDif,'#e76f51'],qsw:[U.pQsw,'#6d8fc7']};
@@ -61,20 +69,23 @@ function figuras(){
  $('bal').innerHTML=`<div class="bl"><span>${U.gana}</span><div class="bar"><i style="width:${w(r.gan)}%;background:#8fd6c0"></i></div></div><div class="bl"><span>${U.pierde}</span><div class="bar">${vis.map(k=>`<i style="width:${w(r.pd[k])}%;background:${N[k][1]}"></i>`).join('')}</div></div><p class="ley">${vis.map(k=>`<span><i style="background:${N[k][1]}"></i>${N[k][0]}</span>`).join('')}</p>`;
  curva();estab();niveles()}
 const svg=(id,f)=>{const e=$(id),W=e.clientWidth||300,h=e.clientHeight||190;e.setAttribute('viewBox',`0 0 ${W} ${h}`);e.innerHTML=f(W,h)};
-function curva(){svg('f_curva',(W,h)=>{const b=F.BOMBEOS[s.bomba],mx=Math.max(...r.curva.map(c=>c[1]),1e-12),x=p=>14+(W-28)*p/b.max,y=v=>h-30-(h-62)*v/mx;
+function curva(){svg('f_curva',(W,h)=>{const b={max:r.max},mx=Math.max(...r.curva.map(c=>c[1]),1e-12),x=p=>14+(W-28)*p/b.max,y=v=>h-30-(h-62)*v/mx;
  const hay=mx>1e-9;return`<line x1="14" x2="${W-14}" y1="${h-30}" y2="${h-30}" class="eje"/><text x="14" y="${h-10}">0</text><text x="${W-14}" y="${h-10}" text-anchor="end">${T.pot(b.max,s,n)}</text>`+(hay?`<polyline points="${r.curva.map(c=>x(c[0])+','+y(c[1])).join(' ')}" class="lin"/><text x="14" y="18">${U.maximo} ${uW(mx)}</text>`:`<text x="${W/2}" y="${h/2}" text-anchor="middle">${U.nunca}</text>`)+(r.umbral!=null&&hay?`<line x1="${x(r.umbral)}" x2="${x(r.umbral)}" y1="${h-36}" y2="${h-24}" class="um"/><text x="${Math.min(W-60,Math.max(60,x(r.umbral)))}" y="${h-10}" text-anchor="middle">${U.umbral}</text>`:'')+`<circle cx="${x(s.P)}" cy="${y(Math.min(mx,hay?r.Pout:0))}" r="6" class="pt"/>`})}
 function estab(){svg('f_est',(W,h)=>{const R=2.2,k=Math.min(W-30,h-20)/2/R,X=g=>W/2+Math.max(-R,Math.min(R,g))*k,Y=g=>h/2-Math.max(-R,Math.min(R,g))*k;let p='';for(const q of[1,-1]){const a=[];for(let i=0;i<=60;i++){const g=R*i/60;a.push(X(q*g)+','+Y(q*Math.min(R,g?1/g:R)))}p+=`<polygon points="${X(0)},${Y(0)} ${X(0)},${Y(q*R)} ${a.join(' ')} ${X(q*R)},${Y(0)}" class="zona"/>`}
  return p+`<line x1="${X(-R)}" x2="${X(R)}" y1="${Y(0)}" y2="${Y(0)}" class="eje"/><line x1="${X(0)}" x2="${X(0)}" y1="${Y(-R)}" y2="${Y(R)}" class="eje"/><text x="${X(R)}" y="${Y(0)+18}" text-anchor="end">g₁</text><text x="${X(0)-8}" y="${Y(R)+12}" text-anchor="end">g₂</text><text x="${X(R)+6}" y="${Y(R)+12}" text-anchor="start"></text><circle cx="${X(r.g1)}" cy="${Y(r.g2)}" r="7" class="${r.estable?'pt':'pt mal'}"/>`})}
-function niveles(){svg('f_niv',(W,h)=>{const m=F.MEDIOS[s.medio],tres=m.niveles===3,q3=m.niveles==='q3',A=h-26,y={b:A,l:tres?A:q3?A-9:A-42,s:56,p:24},x1=20,x2=W*.62,on=s.hayBomba&&s.hayMedio&&r.absorbe&&s.P>0;
+function niveles(){svg('f_niv',(W,h)=>{if(F.MEDIOS[s.medio].diodo)return bandas(W,h);const m=F.MEDIOS[s.medio],tres=m.niveles===3,q3=m.niveles==='q3',A=h-26,y={b:A,l:tres?A:q3?A-9:A-42,s:56,p:24},x1=20,x2=W*.62,on=s.hayBomba&&s.hayMedio&&r.absorbe&&s.P>0;
  const l=(yy,a,b,c='niv')=>`<line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" class="${c}"/>`,fl=(x,a,b,c)=>`<path d="M${x} ${a}V${b+(a<b?-8:8)}" class="fl ${c}"/><path d="M${x-5} ${b+(a<b?-9:9)}L${x} ${b}L${x+5} ${b+(a<b?-9:9)}z" class="fp ${c}"/>`;
  const cx=x2-20;let k='';const nd=on?m.gas?6:Math.max(1,Math.round(10*Math.sqrt(Math.min(1,Math.max(0,r.lasea?Math.min(r.f2,tres?.55:r.f2):r.f2))))):0;for(let i=0;i<nd;i++)k+=`<circle cx="${W*.36+i*13}" cy="${y.s-7}" r="4.5" class="at"/>`;
  return l(y.p,x1,W*.3)+l(y.s,W*.3,x2)+(tres?'':l(y.l,W*.3,x2))+l(y.b,x1,x2)+(on?fl(x1+24,y.b,y.p,'bo')+fl(W*.27,y.p,y.s,'de'):'')+(r.lasea?fl(cx,y.s,y.l,'la'):'')+(tres||q3||!r.lasea?'':fl(W*.34,y.l,y.b,'de'))+k+`<text x="${x2+8}" y="${y.s+5}">${U.excitado}</text>${tres?'':`<text x="${x2+8}" y="${y.l+(q3?-3:5)}">${U.bajo}</text>`}<text x="${x2+8}" y="${y.b+(q3?14:5)}">${U.fundamental}</text><text x="${x1}" y="${h-4}">${tres?U.tres:q3?U.casiTres:U.cuatro}</text>`})}
 function fuentes(){const m=F.MEDIOS[s.medio],e=$('fuentes');e.innerHTML=`<summary>${U.fuentes}: ${T.medios[s.medio]} · <span class="v ${m.verificado}">${U.verif[m.verificado]}</span></summary><ul>${m.fuentes.map(f=>`<li><b>${f[0]}:</b> ${f[2]?`<a href="${f[2]}" target="_blank" rel="noopener">${f[1]}</a>`:f[1]}</li>`).join('')}</ul>`}
+function bandas(W,h){const on=r.absorbe&&s.hayMedio&&s.hayBomba&&s.P>0,x1=20,x2=W*.62,yc=40,yv=h-46,k=on?Math.max(1,Math.min(8,Math.round(8*s.P/Math.max(1e-9,r.Ith||r.max)))):0;let d='';
+ for(let i=0;i<k;i++)d+=`<circle cx="${x1+20+i*14}" cy="${yc+10}" r="4.5" class="at"/><circle cx="${x1+20+i*14}" cy="${yv-10}" r="4.5" class="hu"/>`;
+ return`<rect x="${x1}" y="18" width="${x2-x1}" height="${yc-18}" class="banda"/><rect x="${x1}" y="${yv}" width="${x2-x1}" height="20" class="banda"/>`+d+(r.lasea?`<path d="M${x2-30} ${yc+4}V${yv-12}" class="fl la"/><path d="M${x2-35} ${yv-13}L${x2-30} ${yv-4}L${x2-25} ${yv-13}z" class="fp la"/>`:'')+`<text x="${x2+8}" y="${yc-4}">${U.bc}</text><text x="${x2+8}" y="${yv+14}">${U.bv}</text><text x="${x1}" y="${h-4}">${U.bandas}</text>`}
 // ---------- piezas, retos, botones
 function mostrarPieza(id){E.sel(id);const p=T.piezas[id];$('pieza').hidden=false;$('pz_t').textContent=p[0];$('pz_p').textContent=p[1]}
 $('pz_x').onclick=()=>{$('pieza').hidden=true;E.sel(null)};
 function carga(m){hist.push({...s});reto=null;ant=null;s={...F.REF[m]};r=F.calc(s);pinta()}
-$('presets').innerHTML=Object.entries(T.medios).map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('');$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>carga(b.dataset.p));
+$('presets').innerHTML=Object.entries(T.familias).map(([k,t])=>`<button data-p="${k}">${t}</button>`).join('');$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>carga(Object.keys(F.MEDIOS).find(k=>F.MEDIOS[k].plataforma===b.dataset.p)));
 $('retos').innerHTML=T.retos.map((x,i)=>`<button data-i="${i}">${x.t}</button>`).join('');$('retos').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=T.retos[b.dataset.i];carga(x.m);reto={...x};$('exp').scrollIntoView({block:'nearest',behavior:'smooth'})});
 function responde(v){if(v==='x'){reto=null;return pinta()}reto.resp=v==='1';const a={...s},x={...s,...reto.c};lim(x);fija(x,a,reto.k)}
 document.addEventListener('input',e=>{if(reto&&e.target.id&&e.target.id.startsWith('k_'))reto=null});

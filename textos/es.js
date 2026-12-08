@@ -14,12 +14,13 @@ ui:{titulo:'Taller de láseres',elegir:'Elegir láser',idioma:'Idioma',escena:'L
  todo:'Hace falta corregir todo esto:',cualquiera:'Cualquiera de estos cambios lo enciende:',esto:'Esto lo enciende:',corregirTodo:'Corregir todo',
  antes:'Antes',ahora:'Ahora',inalcanzable:'Inalcanzable',dSalida:'Salida',dLam:'Longitud de onda',dUmbral:'Umbral',dGan:'Ganancia por vuelta',dPerd:'Pérdida por vuelta',dRadio:'Radio del haz en el medio',dEst:'Estabilidad g₁g₂',dModos:'Separación de modos',dTerm:'Lente térmica',sinLente:'Ninguna',
  gana:'Gana',pierde:'Pierde',pUtil:'Sale por el acoplador',pHr:'Espejo total',pInt:'Suciedad',pDif:'Se sale de la cavidad',pQsw:'Q-switch',
- maximo:'Máximo',nunca:'No enciende con ningún bombeo',umbral:'umbral',excitado:'Excitado',bajo:'Bajo del láser',fundamental:'Fundamental',tres:'Tres niveles',casiTres:'Casi tres niveles',cuatro:'Cuatro niveles',
+ maximo:'Máximo',nunca:'No enciende con ningún bombeo',umbral:'umbral',excitado:'Excitado',bajo:'Bajo del láser',fundamental:'Fundamental',bc:'Banda de conducción',bv:'Banda de valencia',bandas:'Semiconductor: bandas, no niveles',tres:'Tres niveles',casiTres:'Casi tres niveles',cuatro:'Cuatro niveles',
  fuentes:'Fuentes de este láser',verif:{si:'Verificado',parcial:'Parcialmente verificado',no:'Sin verificar'},supuesto:'supuesto del modelo'},
-medios:{ndyag:'Nd:YAG',ndyvo:'Nd:YVO₄',ndvid:'Nd:vidrio',rubi:'Rubí',ybyag:'Yb:YAG',tizaf:'Ti:zafiro',hene:'He-Ne'},
-bombeos:{d808:'Diodo de 808 nm',d940:'Diodo de 940 nm',v532:'Láser verde de 532 nm',lamp:'Lámpara de destello',desc:'Descarga eléctrica'},
-espejos:{e633:'Para 633 nm (rojo)',e694:'Para 694 nm (rubí)',e790:'Para 700–900 nm',e1064:'Para 1000–1100 nm'},
-ctl:{medio:'Medio activo',bomba:'Tipo de bombeo',P:'Potencia de bombeo',Pgas:'Corriente de descarga',Plamp:'Potencia pico de la lámpara',L:'Distancia entre espejos',l:'Longitud del medio',R1:'Curvatura del espejo total',R2:'Curvatura del acoplador',esp:'Recubrimiento de los espejos',Roc:'Reflectividad del acoplador',tilt:'Inclinación del acoplador',perd:'Suciedad y pérdidas internas',spot:'Radio del punto de bombeo',qsw:'Poner Q-switch',termica:'Incluir lente térmica',hayMedio:'Medio activo',hayBomba:'Bombeo',hayHR:'Espejo total',hayOC:'Acoplador'},
+medios:{ndyag:'Nd:YAG',ndyvo:'Nd:YVO₄',ndvid:'Nd:vidrio',rubi:'Rubí',ybyag:'Yb:YAG',tizaf:'Ti:zafiro',hene:'He-Ne',argon:'Ion argón',kripton:'Ion kriptón',hecd:'He-Cd',co2:'CO₂',ybfibra:'Fibra de iterbio',erfibra:'Fibra de erbio',rodamina:'Rodamina 6G',dgan:'Diodo InGaN (445 nm)',dalgainp:'Diodo AlGaInP (650 nm)',dalgaas:'Diodo AlGaAs (808 nm)',dingaas:'Diodo InGaAs (976 nm)',dingaasp:'Diodo InGaAsP (1550 nm)'},
+familias:{solido:'Estado sólido',tubo:'Gas',fibra:'Fibra',colorante:'Colorante',diodo:'Diodo'},
+bombeos:{d808:'Diodo de 808 nm',d940:'Diodo de 940 nm',d976:'Diodo de 976 nm',d980:'Diodo de 980 nm',v532:'Láser verde de 532 nm',lamp:'Lámpara de destello',desc:'Descarga eléctrica',corr:'Corriente eléctrica directa'},
+espejos:{e441:'Para 420–460 nm (azul)',e515:'Para 500–530 nm (verde)',e590:'Para 550–650 nm',e633:'Para 633 nm (rojo)',e647:'Para 630–660 nm',e694:'Para 694 nm (rubí)',e790:'Para 700–900 nm',e1064:'Para 1000–1100 nm',e1550:'Para 1500–1600 nm',e10600:'Para 9–11 µm (ZnSe)'},
+ctl:{T:'Temperatura del chip',Rb:'Cara trasera',flujo:'Hacer circular el colorante',Pdiodo:'Corriente',ldiodo:'Longitud del chip',spotdiodo:'Ancho de la franja',Rocdiodo:'Reflectividad de la cara frontal',perddiodo:'Pérdidas internas',lfibra:'Longitud de la fibra',Rocfibra:'Reflectividad de la red de salida',lchorro:'Grosor del chorro',ltubo:'Longitud del tubo',medio:'Medio activo',bomba:'Tipo de bombeo',P:'Potencia de bombeo',Pgas:'Corriente de descarga',Plamp:'Potencia pico de la lámpara',L:'Distancia entre espejos',l:'Longitud del medio',R1:'Curvatura del espejo total',R2:'Curvatura del acoplador',esp:'Recubrimiento de los espejos',Roc:'Reflectividad del acoplador',tilt:'Inclinación del acoplador',perd:'Suciedad y pérdidas internas',spot:'Radio del punto de bombeo',qsw:'Poner Q-switch',termica:'Incluir lente térmica',hayMedio:'Medio activo',hayBomba:'Bombeo',hayHR:'Espejo total',hayOC:'Acoplador'},
 plano:'Plano',
 piezas:{
  hr:['Espejo total','Refleja casi toda la luz y la devuelve al medio. En el bombeo por el extremo deja pasar la luz de la bomba.'],
@@ -34,24 +35,41 @@ piezas:{
  refl:['Reflector','Dirige la luz de las lámparas hacia la barra.'],
  qsw:['Q-switch','Bloquea la cavidad mientras se acumula energía y la abre de golpe: sale un pulso corto.'],
  med:['Medidor de potencia','Mide el haz que sale.'],
- perilla:['Tornillos de alineación','Inclinan el espejo en milirradianes.']},
-fix:{hayMedio:'Coloca el medio activo',hayBomba:'Conecta el bombeo',hayHR:'Coloca el espejo total',hayOC:'Coloca el acoplador',bomba:'Usa un bombeo que el medio absorba',esp:'Cambia el recubrimiento de los espejos',tilt:'Alinea el acoplador',R2:'Cambia la curvatura del acoplador',R1:'Cambia la curvatura del espejo total',L:'Corrige la distancia entre espejos',P:'Ajusta el bombeo',Roc:'Corrige la reflectividad del acoplador',perd:'Limpia las superficies',qsw:'Quita el Q-switch',termica:'Restablece la lente térmica',l:'Corrige la longitud del medio',spot:'Corrige el punto de bombeo'},
+ perilla:['Tornillos de alineación','Inclinan el espejo en milirradianes.'],
+ fibra:['Fibra dopada','El núcleo, de unos micrómetros, lleva los iones activos. La luz va guiada, así que no hace falta alinear espejos.'],
+ fbg1:['Red de Bragg trasera','Franjas grabadas en el núcleo que reflejan casi el 100 % en una banda estrecha. Hace de espejo total.'],
+ fbg2:['Red de Bragg de salida','Refleja solo una parte; lo demás sale como haz útil.'],
+ carrete:['Carrete','Enrolla varios metros de fibra en poco espacio.'],
+ empalme:['Empalme y combinador','Une el diodo de bombeo con la cubierta de la fibra.'],
+ chip:['Chip semiconductor','La unión p-n donde electrones y huecos se recombinan y emiten luz. Mide alrededor de un milímetro.'],
+ caras:['Caras del chip','Los extremos cortados del cristal hacen de espejos; pueden llevar recubrimientos.'],
+ disip:['Disipador','Cobre que saca el calor del chip; la temperatura cambia el umbral y el color.'],
+ colim:['Lente colimadora','El haz sale muy abierto de la cara pequeña del chip; la lente lo vuelve paralelo.'],
+ chorro:['Chorro de colorante','Una lámina delgada de rodamina disuelta que fluye sin parar entre los espejos.'],
+ bombacol:['Bomba de circulación','Mueve el colorante para renovar las moléculas.'],
+ brewster:['Ventanas de Brewster','Ventanas inclinadas que dejan pasar sin pérdida una polarización.'],
+ chaqueta:['Enfriamiento por agua','Saca el calor de la descarga.']},
+fix:{T:'Enfría el chip',Rb:'Recubre la cara trasera',flujo:'Haz circular el colorante',hayMedio:'Coloca el medio activo',hayBomba:'Conecta el bombeo',hayHR:'Coloca el espejo total',hayOC:'Coloca el acoplador',bomba:'Usa un bombeo que el medio absorba',esp:'Cambia el recubrimiento de los espejos',tilt:'Alinea el acoplador',R2:'Cambia la curvatura del acoplador',R1:'Cambia la curvatura del espejo total',L:'Corrige la distancia entre espejos',P:'Ajusta el bombeo',Roc:'Corrige la reflectividad del acoplador',perd:'Limpia las superficies',qsw:'Quita el Q-switch',termica:'Restablece la lente térmica',l:'Corrige la longitud del medio',spot:'Corrige el punto de bombeo'},
 /* Por qué no lasea. Devuelve {t:título, p:explicación, pieza} */
-causa(s,c,n){const M=this.medios[s.medio];
+causa(s,c,n){const M=this.medios[s.medio],P=Fisica.MEDIOS[s.medio];
  if(!s.hayMedio)return{t:'No hay medio activo',p:'Sin átomos que excitar no hay emisión estimulada. Los espejos solos no producen luz.',z:'medio'};
  if(!s.hayBomba)return{t:'No hay bombeo',p:'Los átomos están en su nivel bajo. Sin energía que los suba no hay inversión de población.',z:'bomba'};
  if(!s.hayHR||!s.hayOC)return{t:'La cavidad está abierta',p:'Falta un espejo. La luz atraviesa el medio y se va, en vez de regresar a amplificarse.',z:!s.hayHR?'hr':'oc'};
- if(!c.absorbe)return{t:'El medio no absorbe ese bombeo',p:s.bomba==='desc'?`El ${M} es un sólido aislante: la descarga eléctrica no pasa por él. Necesita bombeo con luz.`:s.medio==='hene'?'El He-Ne no se bombea con luz. La descarga excita al helio, y el helio le pasa la energía al neón por choques.':`La energía de esos fotones no coincide con una banda de absorción del ${M} útil para este láser. La luz lo atraviesa sin excitarlo.`,z:'bomba'};
+ if(c.diodo&&s.bomba!=='corr')return{t:'Un diodo se bombea con corriente',p:'En un diodo láser los electrones y huecos se inyectan con corriente eléctrica a través de la unión p-n. Elige corriente eléctrica directa.',z:'bomba'};
+ if(c.diodo&&c.umbral!==null&&s.P<c.umbral)return{t:s.T>45?'El chip está demasiado caliente para esta corriente':'La corriente no llega al umbral',p:`Con ${n(s.T)} °C la corriente de umbral es de ${n(c.Ith*1000)} mA y estás aplicando ${n(s.P*1000)} mA.${s.T>45?' Al calentarse, los portadores escapan de los pozos cuánticos y la ganancia baja.':''}`,z:s.T>45?'disip':'bomba'};
+ if(c.diodo&&c.umbral===null)return{t:'Ni la corriente máxima alcanza el umbral',p:`El umbral sería de ${n(c.Ith*1000)} mA. ${s.T>45?'El chip está muy caliente: enfríalo.':'Hay demasiadas pérdidas: recubre las caras o reduce las pérdidas internas.'}`,z:'chip'};
+ if(c.triplete)return{t:'El colorante quedó atrapado en el estado triplete',p:'Sin circulación, las moléculas que pasan al estado triplete se quedan ahí microsegundos y absorben justo la luz del láser. Por eso los láseres de colorante continuos usan un chorro que renueva el líquido.',z:'chorro'};
+ if(!c.absorbe)return{t:'El medio no absorbe ese bombeo',p:s.bomba==='desc'||s.bomba==='corr'?`El ${M} no conduce la electricidad de esa forma: necesita bombeo con luz.`:P.gas?`El ${M} es un gas: se bombea con una descarga eléctrica que excita sus átomos por choques, no con luz.`:`La energía de esos fotones no coincide con una banda de absorción del ${M} útil para este láser. La luz lo atraviesa sin excitarlo.`,z:'bomba'};
  if(!c.ok)return{t:'Los espejos son de otro color',p:`El ${M} emite en ${c.lam} nm y estos espejos no reflejan esa longitud de onda. Se comportan como vidrio común y la luz se escapa.`,z:'oc'};
  if(!c.estable&&c.pd.dif>.3*c.delta&&c.termico&&isFinite(c.fT)&&s.termica!==false&&Fisica.calc({...s,termica:false}).estable)return{t:'El calor convirtió el cristal en una lente',p:`El bombeo calienta el centro del cristal más que la orilla, y el índice de refracción cambia con la temperatura. El cristal se comporta como una lente de ${n(c.fT)} mm de distancia focal, y con ella la cavidad deja de ser estable (g₁g₂ = ${n(c.G)}). Baja el bombeo, acorta la cavidad o usa un espejo con otra curvatura.`,z:'medio'};
  if(!c.estable&&c.pd.dif>.3*c.delta)return{t:'La cavidad es inestable',p:`El producto g₁g₂ vale ${n(c.G)} y debe quedar entre 0 y 1. En cada vuelta el rayo se abre más, hasta salirse de la cavidad. Con mucha ganancia un láser puede vencer esa pérdida; este no la tiene.`,z:'oc'};
  if(c.tras<.6)return{t:'El espejo está desalineado',p:`El eje del haz se corrió ${n(c.dx)} µm y ya casi no pasa por la zona bombeada: solo aprovecha ${n(c.tras*100)} % de la ganancia.`,z:'oc'};
  if(c.gan<0)return{t:'El medio absorbe su propia luz',p:`Solo ${n(c.f2*100)} % de los átomos está excitado. En este medio el nivel bajo del láser está poblado, así que la luz láser se absorbe más de lo que se amplifica.${s.medio==='rubi'?' Por ser de tres niveles, el rubí exige excitar más de la mitad.':''}`,z:'medio'};
  const d=[['util','El acoplador deja escapar demasiada luz',`Con ${n(s.Roc)} % de reflectividad sale más luz en cada vuelta de la que el medio repone.`,'oc'],['int','Hay demasiadas pérdidas internas','El polvo, los rayones o un mal pulido dispersan la luz en cada vuelta.','medio'],['dif','El haz ya no cabe en la cavidad','El haz es tan ancho que los bordes lo recortan.','oc'],['qsw','El Q-switch agrega demasiada pérdida','La celda quita un poco de luz en cada vuelta, y este láser tiene muy poca ganancia.','qsw']].sort((a,b)=>c.pd[b[0]]-c.pd[a[0]])[0];
- if(s.medio==='hene'&&c.umbral!==null&&s.P>c.umbral)return{t:'La corriente es demasiado alta',p:'Pasado el óptimo, los electrones de la descarga también vacían el nivel excitado del neón. Más corriente da menos ganancia.',z:'elec'};
+ if(P.gas&&c.umbral!==null&&s.P>c.umbral)return{t:'La corriente es demasiado alta',p:'Pasado el óptimo, los electrones de la descarga también vacían el nivel excitado del neón. Más corriente da menos ganancia.',z:'elec'};
  if(c.umbral!==null&&s.P<c.umbral)return{t:'El bombeo no llega al umbral',p:`El medio amplifica, pero menos de lo que se pierde por vuelta. Para igualarlo hacen falta ${this.pot(c.umbral,s,n)}.`,z:'bomba'};
  return{t:d[1],p:d[2]+' Ni el bombeo máximo alcanza a compensarlo.',z:d[3]};},
-pot(P,s,n){return s.bomba==='desc'?n(P)+' mA':s.bomba==='lamp'?n(P/1000)+' kW':n(P)+' W';},
+pot(P,s,n){const m=Fisica.MEDIOS[s.medio];return s.bomba==='corr'?(P<1?n(P*1000)+' mA':n(P)+' A'):s.bomba==='desc'?n(P)+' '+(m.unidadI||'mA'):s.bomba==='lamp'?n(P/1000)+' kW':n(P)+' W';},
 /* Qué hizo físicamente cada cambio */
 efecto(k,a,b,ca,cb,n){const sube=b[k]>a[k];switch(k){
  case'medio':return`Otros átomos, otros niveles: ahora se emite en ${cb.lam} nm. También cambian la ganancia, el tiempo que el átomo permanece excitado y qué bombeo absorbe.`;
@@ -66,6 +84,9 @@ efecto(k,a,b,ca,cb,n){const sube=b[k]>a[k];switch(k){
  case'perd':return sube?'Se pierde más luz en cada vuelta: sube el umbral y baja la potencia.':'Se pierde menos luz en cada vuelta.';
  case'spot':return sube?'El bombeo se reparte en más área: hay menos ganancia por cada watt.':'El bombeo se concentra: hay más ganancia por cada watt.';
  case'termica':return b.termica?`El calor del bombeo vuelve a actuar como una lente de ${n(cb.fT)} mm.`:'Se ignora el calentamiento del cristal: la cavidad se comporta como si estuviera fría.';
+ case'T':return b.T>a.T?`Al calentarse, más portadores escapan y se recombinan sin dar luz: la corriente de umbral subió a ${n(cb.Ith*1000)} mA. La longitud de onda se corrió a ${cb.lam} nm.`:`Al enfriarse baja la corriente de umbral (${n(cb.Ith*1000)} mA) y la longitud de onda se corre a ${cb.lam} nm.`;
+ case'Rb':return b.Rb>a.Rb?'La cara trasera ahora refleja casi todo: casi toda la luz sale por el frente y baja el umbral.':'La cara trasera quedó como un corte del cristal (32 %): se pierde luz por atrás y sube el umbral.';
+ case'flujo':return b.flujo?'El chorro renueva las moléculas antes de que se acumulen en su estado triplete.':'Sin flujo, las moléculas se acumulan en el estado triplete, que absorbe la luz láser y dura microsegundos.';
  case'qsw':return b.qsw?(cb.q?'El láser guarda energía y la suelta en pulsos. La energía media es similar o menor, pero la potencia pico es enorme.':'La celda agrega una pérdida. Aquí no produce pulso gigante.'):'El láser vuelve a emitir sin retener energía.';
  default:return b[k]?'La pieza volvió a su lugar.':'Quitaste una pieza esencial.';}},
 retos:[
@@ -75,5 +96,8 @@ retos:[
  {t:'Más corriente al He-Ne',q:'Subes la corriente del He-Ne de 6.5 a 13 mA. ¿Seguirá laseando?',m:'hene',c:{P:13},k:'P'},
  {t:'Acoplador de 90 %',q:'Un acoplador de 90 % va bien en Nd:YVO₄. ¿Funcionará en el He-Ne?',m:'hene',c:{Roc:90},k:'Roc'},
  {t:'Media potencia al rubí',q:'Bajas la lámpara del rubí a la mitad, 10 kW. ¿Seguirá laseando?',m:'rubi',c:{P:10000},k:'P'},
+ {t:'Diodo caliente',q:'El diodo de 1550 nm trabaja a 40 mA y 25 °C. Si el chip se calienta a 140 °C, ¿seguirá laseando?',m:'dingaasp',c:{T:140},k:'T'},
+ {t:'Colorante quieto',q:'Apagas la bomba que hace circular la rodamina. ¿Seguirá laseando?',m:'rodamina',c:{flujo:false},k:'flujo'},
+ {t:'Fibra cortada',q:'En la fibra de iterbio cambias la red de salida de 25 % por un corte recto que refleja 4 %. ¿Seguirá laseando?',m:'ybfibra',c:{Roc:4},k:'Roc'},
  {t:'Acoplador de 70 %',q:'En el Nd:YAG bajas la reflectividad del acoplador de 95 a 70 %. ¿Seguirá laseando?',m:'ndyag',c:{Roc:70},k:'Roc'}]
 };

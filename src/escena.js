@@ -22,14 +22,53 @@ const espejo=(id,x,s,tint)=>{const p=s;const anillo=new X.Group(),to=new X.Mesh(
  const v=cil(.39,.1,M(tint,.04,.25,{transparent:true,opacity:.62}),48),v2=cil(.4,.03,M(tint,.08,.9,{transparent:true,opacity:.7}));v2.position.x=-s*.06;const gl=new X.Group();gl.add(v,v2);gl.rotation.z=tlt;pz(gl,id,x,Y,0,p*.55,0,0,.95);
  const kn=new X.Group();for(const[a,b]of[[.42,.42],[-.42,-.42]]){const k=cil(.09,.34,mat.oro,20);k.position.set(s*.32,a,b);kn.add(k)}pz(kn,'perilla',x,Y,0,p*1.75,0,0);
  const po=new X.Group(),c1=cil(.11,.66,mat.ace,24,'y'),b1=cil(.34,.1,mat.neg,32,'y');c1.position.y=.34;b1.position.y=.05;po.add(c1,b1);pz(po,id,x,0,0,p*1.1,0,.0);};
+
+const escala=L=>1.9+Math.min(L,1000)*.008+Math.max(0,L-1000)*.003;
+function pie(x,z,h=Y){const f=new X.Group(),p=cil(.09,h-.1,mat.ace,20,'y'),ba=cil(.32,.1,mat.neg,32,'y');p.position.y=(h-.1)/2;ba.position.y=.05;f.add(p,ba);return f}
+function medidor(b){const g=new X.Group(),d=cil(.5,.22,mat.neg,48),n=cil(.28,.03,mat.gris,40),p=cil(.1,.85,mat.ace,20,'y'),ba=cil(.36,.1,mat.neg,32,'y');n.position.x=-.12;p.position.y=-.75;ba.position.y=-1.2;g.add(d,n,p,ba);pz(g,'med',b+2.3,Y,0,2.2,0,0,.8)}
+function fibra(m){
+ const a=-3.2,b=3.2,c=Fisica.MEDIOS[st.medio].color;
+ if(st.hayBomba){const g=new X.Group(),q=caj(1,.5,.7,mat.gris),aa=caj(.1,.3,.3,M(0x8f2f3a,.4,.2,{emissive:0xff3040,emissiveIntensity:st.P>0?.8:0}));aa.position.x=.55;g.add(q,aa);for(let i=-2;i<3;i++){const al=caj(.07,.16,.68,mat.neg);al.position.set(i*.18,.33,0);g.add(al)}pz(g,'bomba',a-1.6,.35,0,-1.4,0,0,.6)}
+ const em=new X.Group(),e=caj(.5,.22,.3,mat.gris);em.add(e);pz(em,'empalme',a-.55,.15,0,-.5,0,.6,.4);
+ if(st.hayMedio){const sp=new X.Group(),car=cil(1.1,.6,M(0x3a4248,.5,.4),48,'y'),ej=cil(.3,.62,mat.ace,24,'y');sp.add(car,ej);
+  for(let i=0;i<7;i++){const t=new X.Mesh(new X.TorusGeometry(1.12+i*.012,.012,8,80),M(c,.3,.1,{emissive:c,emissiveIntensity:st.P>0?.35:0}));t.rotation.x=Math.PI/2;t.position.y=-.24+i*.08;sp.add(t)}
+  pz(sp,'carrete',0,.32,-.2,0,.9,-.6,1.2);
+  const fi=new X.Group();for(const[x0,x1]of[[a,-1.15],[1.15,b]]){const t=cil(.025,x1-x0,M(c,.3,.1,{emissive:c,emissiveIntensity:.3}),12);t.position.set((x0+x1)/2,0,0);fi.add(t)}pz(fi,'fibra',0,.3,.9,0,.6,1.2,.4)}
+ const red=(id,x,col)=>{const g=new X.Group(),t=cil(.06,.5,M(0x2c3236,.4,.4),20),s2=cil(.065,.3,M(col,.2,.6,{transparent:true,opacity:.8}),20);g.add(t,s2);pz(g,id,x,.3,.9,0,1,.4,.35)};
+ if(st.hayHR)red('fbg1',a+.4,0x7fd0c0);if(st.hayOC)red('fbg2',b-.4,0xe9c46a);
+ const sop=new X.Group(),pl=caj(b-a+1,.06,.5,mat.neg);sop.add(pl);pz(sop,'soporte',0,.03,.9,0,0,0);
+ medidor(b+.2);hazLibre(b,.3,.9);pon()}
+function diodo(m){
+ const w=Math.max(.25,Math.min(1.2,st.spot/120)),lc=.7+st.l*.6,c=Fisica.MEDIOS[st.medio].color;
+ const di=new X.Group(),blq=caj(lc+.8,.5,1.6,mat.cob),pc=caj(lc+.3,.08,1,mat.oro);pc.position.y=.29;di.add(blq,pc);pz(di,'disip',0,.25,0,0,-.5,0,.3);
+ if(st.hayMedio){const ch=new X.Group(),cuerpo=caj(lc,.14,w,M(0x55606a,.35,.6)),act=caj(lc,.02,w*.92,M(c,.3,.2,{emissive:c,emissiveIntensity:Fisica.calc(st).lasea?.9:.15}));act.position.y=.01;ch.add(cuerpo,act);pz(ch,'chip',0,.6,0,0,.9,0,.4);
+  if(st.hayHR){const f=caj(.02,.15,w,M(0x7fd0c0,.1,.8));pz(f,'caras',-lc/2-.01,.6,0,-.4,.9,0,0)}if(st.hayOC){const f=caj(.02,.15,w,M(0xe9c46a,.1,.8,{transparent:true,opacity:.7}));pz(f,'caras',lc/2+.01,.6,0,.4,.9,0,.35)}}
+ if(st.hayBomba){const g=new X.Group();for(const z of[-.3,.3]){const h=cil(.03,.5,mat.oro,12,'y');h.position.set(-.2,.25,z);g.add(h)}const cab=new X.Mesh(new X.TorusGeometry(.35,.025,8,30,Math.PI),mat.rojo);cab.position.set(-.2,.5,0);cab.rotation.y=Math.PI/2;g.add(cab);pz(g,'bomba',0,.65,0,0,1.6,0,.6)}
+ const le=new X.Group(),ln=new X.Mesh(new X.SphereGeometry(.22,24,16),mat.vid);ln.scale.x=.5;const an=new X.Mesh(new X.TorusGeometry(.23,.04,10,30),mat.neg);an.rotation.y=Math.PI/2;le.add(ln,an,pie(0,0,.6));ln.position.y=.6;an.position.y=.6;pz(le,'colim',lc/2+.9,0,0,1.2,0,0,.95);
+ medidor(lc/2+1.2);hazLibre(lc/2+.95,.6,0);pon()}
+function colorante(m){
+ const D=escala(st.L),a=-D/2,b=D/2,tint=0xffc070;
+ if(st.hayHR)espejo('hr',a,-1,tint);if(st.hayOC)espejo('oc',b,1,tint);
+ if(st.hayMedio){const g=new X.Group(),bo=caj(.12,.3,.12,mat.ace),ch=caj(.02,.9,.3,M(m.color,.1,0,{transparent:true,opacity:.7,emissive:m.color,emissiveIntensity:st.hayBomba&&st.P>0?.6:.1}));bo.position.y=.65;ch.rotation.y=.5;g.add(bo,ch);pz(g,'chorro',0,Y,0,0,1.2,0,.6);
+  const re=caj(.7,.5,.7,M(0x3a4248,.5,.4));const rg=new X.Group();rg.add(re);pz(rg,'bombacol',0,.25,-1.6,0,0,-.8,.5);
+  const tu=cil(.04,1.5,M(0xff9a4a,.3,0,{transparent:true,opacity:.6}),12,'z');const tg=new X.Group();tg.add(tu);pz(tg,'bombacol',0,1.6,-.8,0,0,0)}
+ if(st.hayBomba){const g=new X.Group(),q=caj(1,.62,.62,mat.gris),aa=caj(.12,.5,.5,M(0x2f8f4f,.4,.2,{emissive:0x40ff70,emissiveIntensity:st.P>0?.9:0}));aa.position.x=.53;g.add(q,aa,pie(0,0,.95));g.children[2].position.y=-1.25;pz(g,'bomba',-1.6,Y,1.6,-1,0,1,.8);
+  if(st.P>0){const co=new X.Mesh(new X.CylinderGeometry(.03,.03,2.2,12),new X.MeshBasicMaterial({color:0x40ff70,transparent:true,opacity:.35,blending:X.AdditiveBlending,depthWrite:false}));co.rotation.x=Math.PI/2;co.rotation.z=Math.atan2(1.6,1.1)-Math.PI/2;co.position.set(-.55,Y,.8);co.userData.haz=1;G.add(co)}}
+ medidor(b);haz(a,b);pon()}
+function hazLibre(x,y,z){if(!res.lasea){hayFot=null;return}const g=new X.Group();g.userData.haz=1;const col=color(res.lam);
+ for(const[r,o]of[[.02,.95],[.05,.35],[.1,.1]]){const m=new X.Mesh(new X.CylinderGeometry(r,r*1.4,2.1,16,1,true),new X.MeshBasicMaterial({color:r<.03?new X.Color(col).lerp(new X.Color(1,1,1),.45):col,transparent:true,opacity:o,blending:X.AdditiveBlending,depthWrite:false}));m.rotation.z=-Math.PI/2;m.position.set(x+1.05,y,z);g.add(m)}
+ G.add(g);hayFot=null}
 function arma(){
  G.traverse(o=>{if(o.geometry)o.geometry.dispose()});S.remove(G);G=new X.Group();S.add(G);pulsables=[];etiquetas.forEach(e=>e.el&&e.el.remove());etiquetas=[];
- const m=Fisica.MEDIOS[st.medio],D=1.9+st.L*.008,a=-D/2,b=D/2,lm=.7+st.l*.006,lamp=st.bomba==='lamp',cx=st.qsw?-.35:0;
- const tint={e633:0xffa070,e694:0xff6b81,e790:0xc98ae0,e1064:0x7fd0c0}[st.esp];
+ const m=Fisica.MEDIOS[st.medio];
+ if(m.fibra)return fibra(m);if(m.diodo)return diodo(m);if(m.liquido)return colorante(m);
+ const D=escala(st.L),a=-D/2,b=D/2,lm=Math.min(D-1.3,.7+st.l*(m.gas?.0058:.006)),lamp=st.bomba==='lamp',cx=st.qsw?-.35:0;
+ const tint={e441:0x8fa0ff,e515:0x9fe0a0,e590:0xffc070,e633:0xffa070,e647:0xffa090,e694:0xff6b81,e790:0xc98ae0,e1064:0x7fd0c0,e1550:0xd0a0c0,e10600:0xf0b060}[st.esp];
  if(st.hayHR)espejo('hr',a,-1,tint);if(st.hayOC)espejo('oc',b,1,tint);
  if(st.hayMedio){
   if(m.gas){const t=cil(.27,lm,mat.vid,40,'x',true);pz(t,'tubo',cx,Y,0,0,1.15,0,.5);
-   const cap=cil(.075,lm+.1,M(0xffc4a8,.2,0,{transparent:true,opacity:.45,emissive:0xff5a2a,emissiveIntensity:st.hayBomba&&st.bomba==='desc'&&st.P>.3?.6+.06*st.P:0}),24);pz(cap,'medio',cx,Y,0,0,0,0,.5);
+   if(m.ap>.2||m.unidadI==='A'){const ja=cil(.42,lm*.92,M(0x9fd8ff,.1,0,{transparent:true,opacity:.18}),40,'x',true);pz(ja,'chaqueta',cx,Y,0,0,1.9,0,.6)}
+   const cap=cil(m.ap>.2?.14:.075,lm+.1,M(0xffc4a8,.2,0,{transparent:true,opacity:.45,emissive:m.brillo||0xff5a2a,emissiveIntensity:st.hayBomba&&st.bomba==='desc'&&st.P>(m.Imax||15)*.02?.6+.9*st.P/(m.Imax||15):0}),24);pz(cap,'medio',cx,Y,0,0,0,0,.5);
    const e=new X.Group();for(const q of[-1,1]){const r=cil(.31,.16,mat.ace,32);r.position.x=q*lm/2;const ca=cil(.05,.4,mat.rojo,16,'y');ca.position.set(q*lm/2,.4,0);e.add(r,ca)}pz(e,'elec',cx,Y,0,0,.55,.9,.75);
    for(const q of[-1,1]){const f=new X.Group(),p=cil(.08,.75,mat.ace,20,'y'),n=caj(.4,.12,.55,mat.neg);p.position.y=.38;n.position.y=.82;f.add(p,n);pz(f,'soporte',cx+q*lm*.28,0,0,0,0,0)}
   }else{const rb=cil(.17,lm,M(m.color,.08,.1,{transparent:true,opacity:.82,emissive:m.color,emissiveIntensity:res.f2>0?.25+.5*Math.min(1,Math.max(0,res.gan)):0}),40);pz(rb,'medio',cx,Y,0,0,0,0,.45);
@@ -47,7 +86,9 @@ function arma(){
  {const g=new X.Group(),d=cil(.5,.22,mat.neg,48),n=cil(.28,.03,mat.gris,40),p=cil(.1,.85,mat.ace,20,'y'),ba=cil(.36,.1,mat.neg,32,'y');n.position.x=-.12;p.position.y=-.75;ba.position.y=-1.2;g.add(d,n,p,ba);pz(g,'med',b+2.3,Y,0,2.2,0,0,.8)}
  haz(a,b);pon();
 }
-function color(l){return l>=750?0xff2a4a:l>680?0xff1a30:0xff3b20}
+function color(l){if(l>700)return 0xff2a4a;if(l<400)return 0x9a4dff;let r=0,g=0,b=0;
+ if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+ return new X.Color(r,g,b).getHex()}
 function haz(a,b){
  if(!res.lasea){hayFot=st.hayMedio&&st.hayBomba&&res.absorbe&&st.P>0?{esp:1,a,b}:null}else{
  const g=new X.Group();g.userData.haz=1;const col=color(res.lam),f=Math.max(.6,Math.min(1.5,res.w/280));
@@ -83,7 +124,7 @@ cv.addEventListener('pointercancel',()=>{dn=null;O.enabled=true});
 // resalte
 const orig=new Map();function resalta(t){for(const o of pulsables){const id=o.userData.id,c=id===culpa,s=id===sel;if(c||s){if(!orig.has(o)){orig.set(o,o.material);o.material=o.material.clone();o.material.emissive=new X.Color(c?0xff4a3a:0x7fd8c0)}o.material.emissiveIntensity=quieto?.35:.25+.2*Math.sin(t*5)}else if(orig.has(o)){o.material=orig.get(o);orig.delete(o)}}}
 const ro=new ResizeObserver(()=>{const w=caja.clientWidth,h=caja.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();encuadra()});
-function encuadra(){if(!st)return;const D=1.9+st.L*.008,ancho=D+5.6+ex*4.6,d=Math.max(7,ancho/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)*1.2);const dir=cam.position.clone().sub(O.target).normalize();cam.position.copy(O.target).addScaledVector(dir,Math.min(25,d));S.fog.near=d+6;S.fog.far=d+24}
+function encuadra(){if(!st)return;const m=Fisica.MEDIOS[st.medio],D=m.fibra?6.4:m.diodo?3:escala(st.L),ancho=D+5.6+ex*4.6,d=Math.max(7,ancho/(2*Math.tan(cam.fov*Math.PI/360)*cam.aspect)*1.2);const dir=cam.position.clone().sub(O.target).normalize();cam.position.copy(O.target).addScaledVector(dir,Math.min(25,d));S.fog.near=d+6;S.fog.far=d+24}
 let t0=performance.now();(function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.05,((t||t0)-t0)/1000);t0=t||t0;if(!st)return;if(Math.abs(exT-ex)>.002){ex+=(exT-ex)*(quieto?1:Math.min(1,dt*6));pon();encuadra()}else if(ex!==exT){ex=exT;pon()}O.update();if(!quieto)fotones(dt);resalta((t||0)/1000);R.render(S,cam);etq()})();
 return{pinta(s,r,c){const dL=!st||st.L!==s.L;st={...s};res=r;culpa=c;orig.clear();arma();if(dL&&!dn)encuadra()},abre(v){exT=v},abierto:()=>exT,sel(i){sel=i},inicia(){ro.observe(caja)}};
 };

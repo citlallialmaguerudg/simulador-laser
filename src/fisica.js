@@ -5,15 +5,16 @@
 const H=6.626e-34,C=2.998e10;
 const D=root.DATOS,MEDIOS=D.medios,BOMBEOS=D.bombeos,ESPEJOS=D.espejos,REF={};for(const k in MEDIOS)REF[k]=MEDIOS[k].ref;
 function calc(s){
- const m=MEDIOS[s.medio],b=BOMBEOS[s.bomba],lcm=m.lam*1e-7,L=s.L/10,l=s.l/10,hnuL=H*C/lcm;
- const Le=L-l*(1-1/m.n), lampara=s.bomba==='lamp', ap=m.gas?.07:.15, wp=lampara?.15:m.gas?.05:s.spot*1e-4;
- const zc=m.gas?Le/2:Math.min(1.5+l/2,Le/2), R1=s.R1/10,R2=s.R2/10, k1=R1?1/R1:0,k2=R2?1/R2:0;
+ if(MEDIOS[s.medio].diodo)return calcDiodo(s);
+ const m=MEDIOS[s.medio],b=BOMBEOS[s.bomba],bmax=s.bomba==='desc'&&m.Imax?m.Imax:b.max,fib=!!m.fibra,liq=!!m.liquido,lcm=m.lam*1e-7,L=s.L/10,l=s.l/10,hnuL=H*C/lcm;
+ const Le=fib?l*m.n:L-l*(1-1/m.n), lampara=s.bomba==='lamp', ap=m.ap||(m.gas?.07:.15), wp=fib?m.w:lampara?.15:m.gas?.05:s.spot*1e-4;
+ const zc=m.gas||liq?Le/2:Math.min(1.5+l/2,Le/2), R1=s.R1/10,R2=s.R2/10, k1=R1?1/R1:0,k2=R2?1/R2:0;
  const bombea=s.hayBomba&&s.hayMedio;
- const absorbe=m.gas?s.bomba==='desc':s.bomba==='desc'?false:lampara?m.lamp>0:!!m.abs[s.bomba];
- const etaAbs=m.gas||s.bomba==='desc'?0:lampara?m.lamp:1-Math.exp(-(m.abs[s.bomba]||0)*l);
+ const absorbe=m.gas?s.bomba==='desc':s.bomba==='desc'||s.bomba==='corr'?false:lampara?m.lamp>0:!!m.abs[s.bomba];
+ const etaAbs=m.gas||s.bomba==='desc'||s.bomba==='corr'?0:lampara?m.lamp:1-Math.exp(-(m.abs[s.bomba]||0)*l);
  const hnuP=b.lam?H*C/(b.lam*1e-7):1;
  // lente térmica (solo bombeo óptico continuo): f = π K wp² / (P_calor · dn/dT), calor = defecto cuántico
- const optico=!m.gas&&!lampara&&s.bomba!=='desc'&&bombea&&s.termica!==false&&!!m.K;
+ const optico=!m.gas&&!fib&&!lampara&&s.bomba!=='desc'&&s.bomba!=='corr'&&bombea&&s.termica!==false&&!!m.K;
  const fT=P=>{if(!optico)return Infinity;const Ph=P*etaAbs*(1-b.lam/m.lam);return Ph>0?Math.PI*m.K*wp*wp/(Ph*m.dndT):Infinity};
  const mul=(X,Y)=>[X[0]*Y[0]+X[1]*Y[2],X[0]*Y[1]+X[1]*Y[3],X[2]*Y[0]+X[3]*Y[2],X[2]*Y[1]+X[3]*Y[3]];
  const ok=m.lam>=ESPEJOS[s.esp][0]&&m.lam<=ESPEJOS[s.esp][1];
@@ -27,23 +28,23 @@ function calc(s){
    for(const[q,E]of el)if(q>z)go(q,E);for(const[q,E]of el.slice().reverse())if(q<Le)go(q,E);for(const[q,E]of el)if(q>0&&q<z)go(q,E);
    M=mul([1,Math.abs(z-p),0,1],M);const mm=(M[0]+M[3])/2;return Math.sqrt(lcm*Math.abs(M[1])/(Math.PI*Math.sqrt(Math.max(1e-12,1-mm*mm))))};
   let w,wEnd,w2,unst=0;
-  if(estable){w=W(zc+1e-7);wEnd=Math.max(W(Math.max(1e-6,zc-l/2)),W(Math.min(Le-1e-6,zc+l/2)));w2=Math.max(W(1e-6),W(Le-1e-6));}
+  if(fib){w=wEnd=w2=m.w}else if(estable){w=W(zc+1e-7);wEnd=Math.max(W(Math.max(1e-6,zc-l/2)),W(Math.min(Le-1e-6,zc+l/2)));w2=Math.max(W(1e-6),W(Le-1e-6));}
   else{w=wEnd=w2=ap;const t=Math.abs(2*G-1),M=t+Math.sqrt(Math.max(0,t*t-1));unst=2*Math.log(M);}
-  const wReal=w; w=lampara?.15:Math.min(w,ap);
+  const wReal=w; w=lampara?.15:Math.min(w,ap);const est=fib||estable;
   const pd={util:-Math.log(RO),hr:-Math.log(RH),int:-2*Math.log(1-s.perd/200),
-   dif:estable?(lampara?0:2*clip(ap,wEnd))+clip(.6,w2):unst+(Math.abs(unst)<.02?.03:0),qsw:s.qsw?.04:0};
-  const delta=pd.util+pd.hr+pd.int+pd.dif+pd.qsw;
-  const th=s.tilt*1e-3,dx=th*Le/Math.max(.02,Math.abs(1-G)),tras=Math.exp(-2*dx*dx/(w*w+wp*wp)),A=Math.PI*(w*w+wp*wp)/2;
+   dif:fib?0:estable?(lampara?0:2*clip(ap,wEnd))+clip(.6,w2):unst+(Math.abs(unst)<.02?.03:0),qsw:s.qsw?.04:0,trip:liq&&!s.flujo?3:0};
+  const delta=pd.util+pd.hr+pd.int+pd.dif+pd.qsw+pd.trip;
+  const th=fib?0:s.tilt*1e-3,dx=th*Le/Math.max(.02,Math.abs(1-G)),tras=Math.exp(-2*dx*dx/(w*w+wp*wp)),A=fib?Math.PI*w*w:Math.PI*(w*w+wp*wp)/2;
   // ganancia de ida y vuelta, pequeña señal (nepers)
   let gan=0,f2=0;
   if(bombea){if(m.gas){if(s.bomba==='desc'){const u=P/m.Iopt;gan=2*m.gmax*l*u*Math.exp(1-u)*tras}}
    else if(s.bomba==='desc')gan=-2*m.sa*m.N*l;
    else{const x=P*etaAbs*m.tau/(hnuP*m.N*A*l);f2=x/(1+x);const g=(m.se*f2-m.sa*(1-f2))*m.N;gan=2*g*l*(g>0?tras:1)}}
   let out=0;if(gan>delta){if(m.gas)out=.5*Math.PI*w*w*m.Isat*pd.util*(gan/delta-1);
-   else{const N2=(delta/(2*l*tras)+m.sa*m.N)/(m.se+m.sa),fr=N2/m.N;if(fr<1){const exc=P*etaAbs*(1-fr)-N2*hnuP*A*l/m.tau,ov=lampara?.7:w*w*(w*w+2*wp*wp)/((w*w+wp*wp)**2);out=Math.max(0,exc)*(hnuL/hnuP)*(pd.util/delta)*ov*tras}}}
-  const o={f,g1,g2,G,estable,w,wReal,wEnd,pd,delta,dx,tras,A,gan,f2,out};cache.set(P,o);return o};
+   else{const N2=(delta/(2*l*tras)+m.sa*m.N)/(m.se+m.sa),fr=N2/m.N;if(fr<1){const exc=P*etaAbs*(1-fr)-N2*hnuP*A*l/m.tau,ov=fib?1:lampara?.7:w*w*(w*w+2*wp*wp)/((w*w+wp*wp)**2);out=Math.max(0,exc)*(hnuL/hnuP)*(pd.util/delta)*ov*tras}}}
+  const o={f,g1,g2,G,estable:est,w,wReal,wEnd,pd,delta,dx,tras,A,gan,f2,out};cache.set(P,o);return o};
  const curva=[];let umbral=null;const nP=80;
- for(let i=0;i<=nP;i++){const P=b.max*i/nP;curva.push([P,at(P).out]);}
+ for(let i=0;i<=nP;i++){const P=bmax*i/nP;curva.push([P,at(P).out]);}
  const sube=P=>at(P).gan>at(P).delta;
  const i0=curva.findIndex(c=>sube(c[0]));
  if(i0>=0){let lo=i0>0?curva[i0-1][0]:0,hi=curva[i0][0];for(let k=0;k<40;k++){const c=(lo+hi)/2;if(sube(c))hi=c;else lo=c;}umbral=hi;}
@@ -52,10 +53,26 @@ function calc(s){
   if(r>1.0001){let lo=1e-12,hi=1/r;for(let k=0;k<200;k++){const mid=(lo+hi)/2;if((1-mid)+Math.log(mid)/r>0)hi=mid;else lo=mid;}y=hi;
    const eta=1-y,gamma=m.niveles===3?2:1,E=hnuL*c.A/(2*m.se*gamma)*c.pd.util*Math.log(1/y),tc=2*Le/(C*c.delta),tp=tc*r*eta/(r-1-Math.log(r));q={E,tp,pico:E/tp,r};}}
  return{lam:m.lam,g1:c.g1,g2:c.g2,G:c.G,estable:c.estable,w:c.wReal*1e4,ok,pd:c.pd,delta:c.delta,dx:c.dx*1e4,tras:c.tras,etaAbs,absorbe,gan:c.gan,f2:c.f2,lasea,Pout:c.out,umbral,curva,q,hnuL,
-  fT:c.f*10,termico:optico,dnu:C/(2*Le),Le,verificado:m.verificado};
+  fT:c.f*10,termico:optico,dnu:C/(2*Le),Le,verificado:m.verificado,max:bmax,fibra:fib,triplete:liq&&!s.flujo};
+}
+
+// Diodo láser: ganancia modal logarítmica Γg = Γg0·ln(J/Jtr), con Jtr(T) = Jtr·exp((T−25)/T0).
+// s.l = longitud del chip (mm), s.spot = ancho de franja (µm), s.Roc = cara frontal (%), s.Rb = cara trasera (%), s.perd = pérdidas internas (1/cm), s.P = corriente (A), s.T = temperatura (°C).
+function calcDiodo(s){
+ const m=MEDIOS[s.medio],q=1.602e-19,Lc=s.l/10,Ar=Lc*s.spot*1e-4,lam=m.lam+.3*(s.T-25),hnu=H*C/(lam*1e-7),bmax=m.Imax;
+ const Jtr=m.Jtr*Math.exp((s.T-25)/m.T0),Rf=s.hayOC?s.Roc/100:.32,Rb=s.hayHR?s.Rb/100:.32;
+ const pd={util:-Math.log(Rf),hr:-Math.log(Rb),int:2*s.perd*Lc,dif:0,qsw:0,trip:0},delta=pd.util+pd.hr+pd.int;
+ const bombea=s.hayMedio&&s.hayBomba&&s.bomba==='corr';
+ const gan=I=>{if(!bombea||I<=0)return-2*Lc*m.Gg0*3;const J=I/Ar;return 2*Lc*m.Gg0*Math.max(-3,Math.log(J/Jtr))};
+ const Ith=Jtr*Math.exp(delta/(2*Lc*m.Gg0))*Ar,eta=m.etai*pd.util/delta;
+ const out=I=>bombea&&I>Ith?eta*(hnu/q)*(I-Ith):0;
+ const curva=[];for(let i=0;i<=80;i++){const I=bmax*i/80;curva.push([I,out(I)])}
+ const g=gan(s.P),lasea=bombea&&s.P>Ith;
+ return{lam:Math.round(lam),g1:.5,g2:.5,G:.25,estable:true,w:s.spot,ok:true,pd,delta,dx:0,tras:1,etaAbs:0,absorbe:s.bomba==='corr',gan:g,f2:0,lasea,Pout:out(s.P),
+  umbral:bombea&&Ith<=bmax?Ith:null,curva,q:null,hnuL:hnu,fT:Infinity,termico:false,dnu:C/(2*m.n*Lc),Le:m.n*Lc,verificado:m.verificado,max:bmax,diodo:true,Jtr,eta,Ith};
 }
 // Qué cambios mínimos, hacia la configuración de referencia del medio, devuelven la emisión.
-const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica'];
+const CLAVES=['hayMedio','hayBomba','hayHR','hayOC','bomba','esp','flujo','T','Rb','tilt','R2','R1','L','P','Roc','perd','qsw','l','spot','termica'];
 function arreglos(s){
  if(calc(s).lasea)return[];const r=REF[s.medio];
  const dif=CLAVES.filter(k=>s[k]!==r[k]);
