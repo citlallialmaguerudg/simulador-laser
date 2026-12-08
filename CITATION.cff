@@ -10,5 +10,5 @@ authors:
 license: MIT
 repository-code: "https://github.com/citlallialmaguerudg/simulador-laser"
 url: "https://citlallialmaguerudg.github.io/simulador-laser/"
-version: "0.2.0"
+version: "1.0.0-rc1"
 keywords: [laser, photonics, physics education, simulation, three.js]
