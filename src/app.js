@@ -141,5 +141,5 @@ function salFicha(){if(!ficha)return;ficha=null;document.body.classList.remove('
 $('buscar').oninput=lista;lista();
 document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',salFicha));
 E.inicia();ponModo(location.hash==='#armados'?'armados':'armar');const ro=new ResizeObserver(()=>figuras());ro.observe($('figs'));
-window.__sim={get s(){return s},get r(){return r}};
+window.__sim={get s(){return s},get r(){return r},carga,abre:id=>{const e=CAT.find(c=>c.id===id);if(e)abre(e)},ponModo};
 })();
