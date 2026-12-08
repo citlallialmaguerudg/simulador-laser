@@ -2,7 +2,7 @@
    translate only the texts (not the keys) and add the file to the list in index.html. */
 (window.TEXTOS=window.TEXTOS||{}).en={
 lang:'en',nombre:'English',num:'en-US',
-ui:{titulo:'Laser Workshop',elegir:'Choose a laser',idioma:'Language',escena:'3D laser',cerrar:'Close',desarmar:'Disassemble',armar:'Assemble',cuanto:'How far to disassemble',
+ui:{completa:'Full screen',salirCompleta:'Exit full screen',titulo:'Laser Workshop',elegir:'Choose a laser',idioma:'Language',escena:'3D laser',cerrar:'Close',desarmar:'Disassemble',armar:'Assemble',cuanto:'How far to disassemble',
  deshacer:'Undo',restablecer:'Reset',gMedio:'Gain medium',gBomba:'Pumping',gCav:'Resonator',gEsp:'Mirrors and losses',gPiezas:'Installed parts',
  vuelta:'Each round trip inside the resonator',predice:'Predict what will happen',fCurva:'Output vs. pumping',fEst:'Stability: the point must fall in the green region',fNiv:'What the atoms do',
  nota:'Steady-state model with parameters cited in "Sources for this laser". Some values are model assumptions and are marked as such. Distances and beam width are not to scale.',

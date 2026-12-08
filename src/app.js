@@ -97,6 +97,14 @@ $('desarma').onclick=()=>{const v=E.abierto()>.5?0:1;E.abre(v);$('abrir').value=
 $('abrir').addEventListener('change',e=>{$('desarma').textContent=+e.target.value>.5?U.armar:U.desarmar});
 $('undo').onclick=()=>{const a=hist.pop();if(a){reto=null;s=a;r=F.calc(s);ant=null;pinta()}};
 $('reset').onclick=()=>carga(s.medio);
+// pantalla completa: API del navegador; si el visor la bloquea, el panel 3D ocupa toda la ventana
+const esc=$('escena'),bc=$('completa');let lleno=false;
+function marca(v){lleno=v;esc.classList.toggle('lleno',v&&!document.fullscreenElement);document.body.classList.toggle('lleno',v);bc.textContent=v?U.salirCompleta:U.completa}
+bc.onclick=()=>{if(lleno){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});marca(false);return}
+ let p=null;try{p=esc.requestFullscreen&&esc.requestFullscreen()}catch(e){}
+ if(p&&p.then)p.then(()=>marca(true)).catch(()=>marca(true));else marca(true)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&lleno&&!esc.classList.contains('lleno'))marca(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lleno)marca(false)});
 // ---------- catálogo
 const CAT=(window.CATALOGO||[]).map(e=>{const c=(T.cat&&T.cat[e.id])||TEXTOS.es.cat[e.id];return{...e,n:c[0],em:c[1],bo:c[2],dis:c[3]}});let ficha=null;
 function lista(){const q=$('buscar').value.trim().toLowerCase(),fs={};for(const e of CAT)if(!q||(e.n+' '+e.em+' '+e.bo+' '+e.dis).toLowerCase().includes(q))(fs[e.f]=fs[e.f]||[]).push(e);

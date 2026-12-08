@@ -2,7 +2,7 @@
    traduisez uniquement les textes (pas les clés) et ajoutez le fichier à la liste de index.html. */
 (window.TEXTOS=window.TEXTOS||{}).fr={
 lang:'fr',nombre:'Français',num:'fr-FR',
-ui:{titulo:'Atelier des lasers',elegir:'Choisir un laser',idioma:'Langue',escena:'Laser en 3D',cerrar:'Fermer',desarmar:'Démonter',armar:'Monter',cuanto:'Degré de démontage',
+ui:{completa:'Plein écran',salirCompleta:'Quitter le plein écran',titulo:'Atelier des lasers',elegir:'Choisir un laser',idioma:'Langue',escena:'Laser en 3D',cerrar:'Fermer',desarmar:'Démonter',armar:'Monter',cuanto:'Degré de démontage',
  deshacer:'Annuler',restablecer:'Réinitialiser',gMedio:'Milieu actif',gBomba:'Pompage',gCav:'Cavité',gEsp:'Miroirs et pertes',gPiezas:'Pièces en place',
  vuelta:'Chaque aller-retour dans la cavité',predice:'Prédis ce qui va se passer',fCurva:'Sortie selon le pompage',fEst:'Stabilité : le point doit tomber dans la zone verte',fNiv:'Ce que font les atomes',
  nota:'Modèle en régime stationnaire avec des paramètres cités dans « Sources de ce laser ». Certaines valeurs sont des hypothèses du modèle et sont signalées. Les distances et l’épaisseur du faisceau ne sont pas à l’échelle.',

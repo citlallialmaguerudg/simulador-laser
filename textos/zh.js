@@ -1,7 +1,7 @@
 /* 中文（简体）文本。翻译方法：将本文件复制为 textos/xx.js，把 'zh' 改为语言代码，只翻译文字内容（不要改键名），并把文件加入 index.html 的列表。 */
 (window.TEXTOS=window.TEXTOS||{}).zh={
 lang:'zh',nombre:'中文',num:'zh-CN',
-ui:{titulo:'激光器工坊',elegir:'选择激光器',idioma:'语言',escena:'三维激光器',cerrar:'关闭',desarmar:'拆开',armar:'装配',cuanto:'拆开程度',
+ui:{completa:'全屏',salirCompleta:'退出全屏',titulo:'激光器工坊',elegir:'选择激光器',idioma:'语言',escena:'三维激光器',cerrar:'关闭',desarmar:'拆开',armar:'装配',cuanto:'拆开程度',
  deshacer:'撤销',restablecer:'重置',gMedio:'增益介质',gBomba:'泵浦',gCav:'谐振腔',gEsp:'反射镜与损耗',gPiezas:'已安装的部件',
  vuelta:'光在谐振腔内的每一次往返',predice:'先预测会发生什么',fCurva:'输出随泵浦的变化',fEst:'稳定性：该点必须落在绿色区域',fNiv:'原子在做什么',
  nota:'稳态模型，参数引自「本激光器的资料来源」。部分数值是模型的假设，已作标注。距离和光束粗细并非按比例绘制。',

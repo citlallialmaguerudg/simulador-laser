@@ -2,7 +2,7 @@
    nur die Texte (nicht die Schlüssel) übersetzen und die Datei in die Liste in index.html eintragen. */
 (window.TEXTOS=window.TEXTOS||{}).de={
 lang:'de',nombre:'Deutsch',num:'de-DE',
-ui:{titulo:'Laserwerkstatt',elegir:'Laser wählen',idioma:'Sprache',escena:'Laser in 3D',cerrar:'Schließen',desarmar:'Zerlegen',armar:'Zusammenbauen',cuanto:'Wie weit zerlegen',
+ui:{completa:'Vollbild',salirCompleta:'Vollbild beenden',titulo:'Laserwerkstatt',elegir:'Laser wählen',idioma:'Sprache',escena:'Laser in 3D',cerrar:'Schließen',desarmar:'Zerlegen',armar:'Zusammenbauen',cuanto:'Wie weit zerlegen',
  deshacer:'Rückgängig',restablecer:'Zurücksetzen',gMedio:'Aktives Medium',gBomba:'Pumpen',gCav:'Resonator',gEsp:'Spiegel und Verluste',gPiezas:'Eingebaute Teile',
  vuelta:'Jeder Umlauf im Resonator',predice:'Sage voraus, was passiert',fCurva:'Ausgangsleistung in Abhängigkeit vom Pumpen',fEst:'Stabilität: Der Punkt muss im grünen Bereich liegen',fNiv:'Was die Atome tun',
  nota:'Stationäres Modell mit Parametern, die unter „Quellen dieses Lasers“ zitiert sind. Einige Werte sind Modellannahmen und entsprechend gekennzeichnet. Abstände und Strahldicke sind nicht maßstabsgetreu.',

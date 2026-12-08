@@ -2,7 +2,7 @@
    traduce solo los textos (no las claves) y agrega el archivo a la lista de index.html. */
 (window.TEXTOS=window.TEXTOS||{}).es={
 lang:'es',nombre:'Español',num:'es-MX',
-ui:{titulo:'Taller de láseres',elegir:'Elegir láser',idioma:'Idioma',escena:'Láser en 3D',cerrar:'Cerrar',desarmar:'Desarmar',armar:'Armar',cuanto:'Cuánto desarmar',
+ui:{completa:'Pantalla completa',salirCompleta:'Salir de pantalla completa',titulo:'Taller de láseres',elegir:'Elegir láser',idioma:'Idioma',escena:'Láser en 3D',cerrar:'Cerrar',desarmar:'Desarmar',armar:'Armar',cuanto:'Cuánto desarmar',
  deshacer:'Deshacer',restablecer:'Restablecer',gMedio:'Medio activo',gBomba:'Bombeo',gCav:'Cavidad',gEsp:'Espejos y pérdidas',gPiezas:'Piezas puestas',
  vuelta:'Cada vuelta dentro de la cavidad',predice:'Predice qué pasará',fCurva:'Salida según el bombeo',fEst:'Estabilidad: el punto debe caer en lo verde',fNiv:'Qué hacen los átomos',
  nota:'Modelo de estado estacionario con parámetros citados en «Fuentes de este láser». Algunos valores son supuestos del modelo y están marcados. Las distancias y el grosor del haz no están a escala.',

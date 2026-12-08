@@ -2,7 +2,7 @@
    traduza apenas os textos (não as chaves) e adicione o arquivo à lista de index.html. */
 (window.TEXTOS=window.TEXTOS||{}).pt={
 lang:'pt',nombre:'Português',num:'pt-BR',
-ui:{titulo:'Oficina de lasers',elegir:'Escolher laser',idioma:'Idioma',escena:'Laser em 3D',cerrar:'Fechar',desarmar:'Desmontar',armar:'Montar',cuanto:'Quanto desmontar',
+ui:{completa:'Tela cheia',salirCompleta:'Sair da tela cheia',titulo:'Oficina de lasers',elegir:'Escolher laser',idioma:'Idioma',escena:'Laser em 3D',cerrar:'Fechar',desarmar:'Desmontar',armar:'Montar',cuanto:'Quanto desmontar',
  deshacer:'Desfazer',restablecer:'Restaurar',gMedio:'Meio ativo',gBomba:'Bombeio',gCav:'Cavidade',gEsp:'Espelhos e perdas',gPiezas:'Peças instaladas',
  vuelta:'Cada volta dentro da cavidade',predice:'Preveja o que vai acontecer',fCurva:'Saída em função do bombeio',fEst:'Estabilidade: o ponto deve cair na região verde',fNiv:'O que os átomos fazem',
  nota:'Modelo de estado estacionário com parâmetros citados em «Fontes deste laser». Alguns valores são suposições do modelo e estão marcados. As distâncias e a espessura do feixe não estão em escala.',
