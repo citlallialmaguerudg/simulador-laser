@@ -47,8 +47,10 @@ function pinta2(){if(ficha)return;
  $('salida').textContent=!r.lasea?'':(r.q?`${uJ(r.q.E)} ${U.en} ${n(r.q.tp*1e9)} ns`:r.ml&&r.ml.ok?`${uW(r.Pout)} · ${U.pulsos} ${uT(r.ml.tp)}`:uW(r.Pout)+(pulso?' '+U.pico:''))+(r.shg?` → ${uW(r.shg.P)} ${U.en} ${r.shg.lam} nm`:'');
  $('lamda').textContent=r.lasea?`${r.lam} nm${r.lam>700?', '+U.ir:''}`:'';
  $('undo').disabled=!hist.length;
- explica(c);datos();figuras();fuentes();
+ explica(c);usos();datos();figuras();fuentes();
 }
+// Tarjeta «¿Dónde se usa?»: solo con el láser encendido (en el modo armar, cuando ya están todas las piezas)
+function usos(){const e=$('usos'),u=((T.usos||{})[s.medio])||(TEXTOS.es.usos||{})[s.medio],ve=r.lasea&&!!u&&!(modo==='armar'&&faltan().length);e.hidden=!ve;if(ve)e.innerHTML=`<h3>${U.usos} <span>${T.medios[s.medio]}</span></h3><ul>${u.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 function explica(c){let h='';
  if(reto&&!reto.resp){h=`<h2>${U.quePasara}</h2><p>${reto.q}</p><div class="fila"><button class="b" data-r="1">${U.si}</button><button class="b" data-r="0">${U.no}</button><button class="b sec" data-r="x">${U.salir}</button></div>`;$('exp').innerHTML=h;$('exp').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>responde(x.dataset.r));return}
  if(reto&&reto.resp!=null){const ac=reto.resp===r.lasea;h+=`<p class="veredicto">${ac?U.acerto:U.fallo} ${r.lasea?U.siguio:U.apago}</p>`}
@@ -107,11 +109,13 @@ $('undo').onclick=()=>{const a=hist.pop();if(a){reto=null;s=a;r=F.calc(s);ant=nu
 $('reset').onclick=()=>carga(s.medio);
 // ---------- modo armar desde cero
 const KITS=T.kits||TEXTOS.es.kits;let modo='armados',kit='ndyag',elig={},yaEncendido=false;
-$('kit').innerHTML=Object.entries(KITS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+const KORD=Object.keys(KITS).sort((a,b)=>(KITS[a].d||2)-(KITS[b].d||2));
+$('kit').innerHTML=KORD.map(k=>{const v=KITS[k],d=v.d||2;return`<option value="${k}" aria-label="${v.n}. ${U.dificultad} ${d}/3">${'★'.repeat(d)}${'☆'.repeat(3-d)}  ${v.n}</option>`}).join('');
 function faltan(){return KITS[kit].slots.filter(([id,req])=>req&&elig[id]==null).map(([id])=>T.piezas[id][0])}
-function estadoKit(){const x={...F.REF[kit],hayMedio:false,hayBomba:false,hayHR:false,hayOC:false,hayLente:false};for(const[id,,vs]of KITS[kit].slots)if(elig[id]!=null)Object.assign(x,vs[elig[id]][1]);lim(x);return x}
-function bandeja(){const f=new Set(faltan());$('bandeja').innerHTML=(KITS[kit].nota?`<p class="nota" style="margin:4px 0">${KITS[kit].nota}</p>`:'')+KITS[kit].slots.map(([id,req,vs])=>`<div class="slot ${req&&elig[id]==null?'falta':''}"><b>${T.piezas[id][0]}<button class="i" data-fi="${id}" aria-label="${U.verFicha}">ⓘ</button></b><small>${req?U.requerida:U.opcional}</small><div class="vs">${vs.map((v,i)=>`<button data-s="${id}" data-i="${i}" aria-pressed="${elig[id]===i}">${v[0]}</button>`).join('')}</div></div>`).join('');
- $('bandeja').querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>fichaP(b.dataset.fi));$('bandeja').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,i=+b.dataset.i,a={...s},k=KITS[kit].slots.find(z=>z[0]===id)[2][i][1];elig[id]=elig[id]===i?null:i;const y=estadoKit();fija(y,a,Object.keys(k).find(q=>q.startsWith('hay'))||Object.keys(k)[0]||'hayMedio');bandeja()})}
+// La lente solo existe como pieza en el estado sólido; en colorante, fibra, gas y diodo el enfoque va incluido en el montaje.
+function estadoKit(){const x={...F.REF[kit],hayMedio:false,hayBomba:false,hayHR:false,hayOC:false,hayLente:F.MEDIOS[kit].plataforma!=='solido'};for(const[id,,vs]of KITS[kit].slots)if(elig[id]!=null)Object.assign(x,vs[elig[id]][1]);lim(x);return x}
+function bandeja(){const f=new Set(faltan());$('bandeja').innerHTML=(KITS[kit].nota?`<p class="nota" style="margin:4px 0">${KITS[kit].nota}</p>`:'')+KITS[kit].slots.map(([id,req,vs])=>`<div class="slot ${req&&elig[id]==null?'falta':''}"><b>${T.piezas[id][0]}<button class="i" data-fi="${id}" aria-label="${U.verFicha}">ⓘ</button></b><small>${req?U.requerida:U.opcional}</small><div class="vs">${vs.map((v,i)=>`<button data-s="${id}" data-i="${i}" aria-pressed="${elig[id]===i}">${v[0]}</button>`).join('')}</div>${elig[id]!=null&&vs[elig[id]][2]?`<p class="nota peor">${vs[elig[id]][2]}</p>`:''}</div>`).join('');
+ $('bandeja').querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>fichaP(b.dataset.fi));$('bandeja').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const id=b.dataset.s,i=+b.dataset.i,a={...s},k=KITS[kit].slots.find(z=>z[0]===id)[2][i][1];elig[id]=elig[id]===i?null:i;const y=estadoKit(),ks=Object.keys(k);fija(y,a,ks.find(q=>!q.startsWith('hay')&&y[q]!==a[q])||ks.find(q=>q.startsWith('hay'))||ks[0]||'hayMedio');bandeja()})}
 function iniciaKit(k){kit=k;elig={};yaEncendido=false;ant=null;s=estadoKit();r=F.calc(s);bandeja();pinta()}
 $('kit').onchange=e=>iniciaKit(e.target.value);
 function ponModo(m){modo=m;document.body.classList.toggle('armar',m==='armar');E.soltar(m==='armar');document.querySelectorAll('.modos button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));

@@ -89,7 +89,7 @@ function arma(){
  if(m.fibra)return fibra(m);if(m.diodo)return diodo(m);if(m.liquido)return colorante(m);
  const D=escala(st.L),a=-D/2,b=D/2,lm=Math.min(D-1.3,.7+st.l*(m.gas?.0058:.006)),lamp=st.bomba==='lamp',cx=st.qsw?-.35:0;
  const tint={e441:0x8fa0ff,e515:0x9fe0a0,e590:0xffc070,e633:0xffa070,e647:0xffa090,e694:0xff6b81,e790:0xc98ae0,e1064:0x7fd0c0,e1550:0xd0a0c0,e10600:0xf0b060}[st.esp];
- if(st.hayHR)espejo('hr',a,-1,tint);if(st.hayOC)espejo('oc',b,1,tint);
+ if(st.hayHR)espejo(st.ml&&!m.gas?'sesam':'hr',a,-1,st.ml&&!m.gas?0x202428:tint);if(st.hayOC)espejo('oc',b,1,tint);
  if(st.hayMedio){
   if(m.gas){const t=cil(.27,lm,mat.vid,40,'x',true);pz(t,'tubo',cx,Y,0,0,1.15,0,.5);
    if(m.ap>.2||m.unidadI==='A'){const ja=cil(.42,lm*.92,M(0x9fd8ff,.1,0,{transparent:true,opacity:.18}),40,'x',true);pz(ja,'chaqueta',cx,Y,0,0,1.9,0,.6)}
@@ -101,13 +101,13 @@ function arma(){
    else{const f=new X.Group();for(const q of[-1,1]){const p=cil(.09,.66,mat.ace,20,'y');p.position.set(q*lm*.4,.33,0);f.add(p)}pz(f,'soporte',cx,0,0)}
   }}
  if(st.hayBomba){
-  if(lamp){for(const q of[-1,1]){const g=new X.Group(),t=cil(.1,lm*1.05,M(0xf4f8ff,.1,0,{transparent:true,opacity:.75,emissive:0xdfeaff,emissiveIntensity:st.P>0?.3+st.P/18000:0}),24);g.add(t);for(const z of[-1,1]){const e=cil(.12,.14,mat.ace,20);e.position.x=z*lm*.55;g.add(e)}pz(g,'lamp',cx,Y,q*.38,0,0,q*.85,q>0?.4:0);
+  if(lamp){for(const q of[-1,1]){const g=new X.Group(),t=cil(.1,lm*1.05,M(0xf4f8ff,.1,0,{transparent:true,opacity:.75,emissive:0xdfeaff,emissiveIntensity:st.P>0?.3+st.P/18000:0}),24);g.add(t);for(const z of[-1,1]){const e=cil(.12,.14,mat.ace,20),po=cil(.03,Y-.12,mat.ace,12,'y');e.position.x=z*lm*.55;po.position.set(z*lm*.55,-(Y+.12)/2,0);g.add(e,po)}pz(g,'lamp',cx,Y,q*.38,0,0,q*.85,q>0?.4:0);
     const ref=new X.Mesh(new X.CylinderGeometry(.62,.62,lm*.95,40,1,true,q>0?0:Math.PI,Math.PI),new X.MeshStandardMaterial({color:0xe9d9a8,metalness:1,roughness:.22,side:2,transparent:true,opacity:.5}));ref.rotation.z=Math.PI/2;ref.rotation.x=0;ref.rotation.order='ZYX';const gr=new X.Group();gr.add(ref);gr.rotation.x=q>0?Math.PI/2*0:0;pz(gr,'refl',cx,Y,0,0,q*1.15,0,q>0?.75:0)}}
   else if(st.bomba==='desc'){const g=new X.Group(),f=caj(1.1,.6,.7,mat.gris),l=caj(.5,.2,.02,M(0x9ad7c5,.4,0,{emissive:0x4fae98,emissiveIntensity:.6}));f.position.y=.3;l.position.set(0,.36,.36);g.add(f,l);pz(g,'bomba',cx,0,-2,0,0,-.6,.9)}
   else{const g=new X.Group(),c={d808:0x8f2f3a,d940:0x6a3344,v532:0x2f8f4f}[st.bomba],q=caj(1,.62,.62,mat.gris),aa=caj(.12,.5,.5,M(c,.4,.2,{emissive:c,emissiveIntensity:st.P>0?.9:0}));aa.position.x=.53;g.add(q,aa);const p=cil(.1,.95,mat.ace,20,'y');p.position.y=-.78;g.add(p);for(let i=-2;i<3;i++){const al=caj(.07,.2,.6,mat.neg);al.position.set(i*.18,.4,0);g.add(al)}pz(g,'bomba',a-2.1,Y,0,-2.4,0,0,.8);
    const lg=new X.Group(),ln=new X.Mesh(new X.SphereGeometry(.3,32,20),mat.vid);ln.scale.x=.35;const an=new X.Mesh(new X.TorusGeometry(.31,.05,12,40),mat.neg);an.rotation.y=Math.PI/2;const lp=cil(.07,.95,mat.ace,20,'y');lp.position.y=-.78;const lb=cil(.28,.08,mat.neg,32,'y');lb.position.y=-1.21;lg.add(ln,an,lp,lb);if(st.hayLente!==false)pz(lg,'lente',a-.95,Y,0,-1.9,0,0,.6);
    if(st.P>0){const co=new X.Mesh(new X.CylinderGeometry(.06,.2,.9,24,1,true),new X.MeshBasicMaterial({color:{d808:0xff3040,d940:0xb03050,v532:0x40ff70}[st.bomba],transparent:true,opacity:.22,blending:X.AdditiveBlending,depthWrite:false}));co.rotation.z=-Math.PI/2;co.position.set(a-.5,Y,0);co.userData.haz=1;G.add(co)}}}
- if(st.qsw){const g=new X.Group(),q=caj(.5,.55,.55,M(0x3f5d8a,.4,.4)),v=cil(.16,.54,mat.vid),c=cil(.04,.4,mat.oro,12,'y'),p=cil(.1,.95,mat.ace,20,'y');c.position.y=.45;p.position.y=-.75;g.add(q,v,c,p);pz(g,'qsw',(cx+lm/2+b)/2,Y,0,0,0,1.5,.7)}
+ if(st.qsw){const g=new X.Group(),q=caj(.5,.55,.55,M(0x3f5d8a,.4,.4)),v=cil(.16,.54,mat.vid),c=cil(.04,.4,mat.oro,12,'y'),p=cil(.1,1,mat.ace,20,'y');c.position.y=.45;p.position.y=-.75;g.add(q,v,c,p);pz(g,'qsw',(cx+lm/2+b)/2,Y,0,0,0,1.5,.7)}
  {const g=new X.Group(),d=cil(.5,.22,mat.neg,48),n=cil(.28,.03,mat.gris,40),p=cil(.1,.85,mat.ace,20,'y'),ba=cil(.36,.1,mat.neg,32,'y');n.position.x=-.12;p.position.y=-.75;ba.position.y=-1.2;g.add(d,n,p,ba);pz(g,'med',b+2.3,Y,0,2.2,0,0,.8)}
  haz(a,b);pon();
 }
